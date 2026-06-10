@@ -1,0 +1,52 @@
+services:
+  # 1. Service PHP-FPM (Sudah dilengkapi dengan instalasi PDO MySQL dan Composer)
+  app:
+    image: php:8.1-fpm
+    container_name: bumnag-app
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - .:/var/www
+    # Perintah di bawah ini akan menginstall ekstensi pdo_mysql yang hilang saat container dibuat
+    command: >
+      sh -c "docker-php-ext-install pdo pdo_mysql && php-fpm"
+    networks:
+      - bumnag-network
+
+  # 2. Service Nginx (Web Server)
+  webserver:
+    image: nginx:alpine
+    container_name: bumnag-webserver
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www
+      - ./docker-compose/nginx:/etc/nginx/conf.d/
+    networks:
+      - bumnag-network
+    depends_on:
+      - app
+
+  # 3. Service MySQL (Database)
+  db:
+    image: mysql:8.0
+    container_name: bumnag-db
+    restart: unless-stopped
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_DATABASE: bumnag
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - dbdata:/var/lib/mysql
+    networks:
+      - bumnag-network
+
+networks:
+  bumnag-network:
+    driver: bridge
+
+volumes:
+  dbdata:
+    driver: local
