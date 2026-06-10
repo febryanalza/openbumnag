@@ -139,6 +139,55 @@
                 </div>
                 @endif
                 
+                <!-- Add to Cart + Buy Now -->
+                @if($catalog->is_available && $catalog->stock > 0)
+                <div class="mb-4 sm:mb-6 p-4 sm:p-5 bg-gray-50 border border-gray-200 rounded-xl">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Jumlah</label>
+                    <div class="flex items-center gap-3" x-data="{ qty: 1, max: {{ $catalog->stock }} }">
+                        <div class="flex items-center border border-gray-300 rounded-lg overflow-hidden">
+                            <button type="button" @click="qty = Math.max(1, qty - 1)"
+                                    class="w-9 h-9 flex items-center justify-center bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold transition-colors">−</button>
+                            <span x-text="qty" class="w-10 text-center font-semibold text-gray-900"></span>
+                            <button type="button" @click="qty = Math.min(max, qty + 1)"
+                                    class="w-9 h-9 flex items-center justify-center bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold transition-colors">+</button>
+                        </div>
+                        <span class="text-xs text-gray-500">Tersedia: {{ $catalog->stock }} {{ $catalog->unit }}</span>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-2 sm:gap-3 mt-4" x-data="{ qty: 1, max: {{ $catalog->stock }} }">
+                        {{-- Tambah ke Keranjang --}}
+                        <form action="{{ route('orders.add-to-cart', $catalog->id) }}" method="POST" class="flex-1">
+                            @csrf
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit"
+                                    class="w-full flex items-center justify-center gap-2 px-4 sm:px-5 py-3 bg-primary/10 text-primary border-2 border-primary text-sm sm:text-base font-semibold rounded-xl hover:bg-primary/20 transition-colors duration-200 touch-target">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                </svg>
+                                Tambah ke Keranjang
+                            </button>
+                        </form>
+                        {{-- Beli Sekarang (add to cart lalu redirect checkout) --}}
+                        <form action="{{ route('orders.add-to-cart', $catalog->id) }}" method="POST" class="flex-1">
+                            @csrf
+                            <input type="hidden" name="quantity" value="1">
+                            <input type="hidden" name="redirect_checkout" value="1">
+                            <button type="submit"
+                                    class="w-full flex items-center justify-center gap-2 px-4 sm:px-5 py-3 bg-primary text-white text-sm sm:text-base font-semibold rounded-xl hover:bg-primary-600 transition-colors duration-200 touch-target">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                </svg>
+                                Beli Sekarang
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                @else
+                <div class="mb-4 sm:mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-center">
+                    <p class="text-red-600 font-semibold text-sm sm:text-base">⚠️ Stok produk ini sedang habis</p>
+                </div>
+                @endif
+
                 <!-- Contact Buttons -->
                 <div class="space-y-2 sm:space-y-3">
                     <a href="https://wa.me/{{ $globalSettings['contact_whatsapp'] ?? '62812345678' }}?text=Halo, saya tertarik dengan {{ $catalog->name }}" 

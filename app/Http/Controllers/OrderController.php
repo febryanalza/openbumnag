@@ -60,6 +60,12 @@ class OrderController extends Controller
 
         session()->put('cart', $cart);
 
+        if ($request->input('redirect_checkout')) {
+            return redirect()
+                ->route('orders.checkout')
+                ->with('success', "{$catalog->name} ditambahkan ke keranjang");
+        }
+
         return redirect()
             ->route('orders.cart')
             ->with('success', "{$catalog->name} ditambahkan ke keranjang");

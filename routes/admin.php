@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\GalleryController;
 use App\Http\Controllers\Admin\HomepageSettingController;
 use App\Http\Controllers\Admin\NewsController;
+use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\PromotionController;
 use App\Http\Controllers\Admin\ReportController;
@@ -91,6 +92,14 @@ Route::middleware(['web', 'admin.access'])->prefix('admin')->name('admin.')->gro
         Route::delete('/{review}', [ReviewController::class, 'destroy'])->name('destroy');
         Route::post('/bulk-approve', [ReviewController::class, 'bulkApprove'])->name('bulk-approve');
         Route::post('/bulk-reject', [ReviewController::class, 'bulkReject'])->name('bulk-reject');
+    });
+
+    // Orders Management (requires permission)
+    Route::middleware(['check.permission:order.view-any'])->prefix('orders')->name('orders.')->group(function () {
+        Route::get('/', [OrderController::class, 'index'])->name('index');
+        Route::get('/export', [OrderController::class, 'export'])->name('export');
+        Route::get('/{order}', [OrderController::class, 'show'])->name('show');
+        Route::patch('/{order}/status', [OrderController::class, 'updateStatus'])->name('update-status');
     });
     
     // BUMNag Profiles Management (requires permission)

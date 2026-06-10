@@ -165,6 +165,23 @@
                     </span>
                 </a>
                 @endcan
+
+                @can('order.view-any')
+                <a href="{{ route('admin.orders.index') }}" class="block px-4 py-3 hover:bg-gray-700 {{ request()->routeIs('admin.orders.*') ? 'bg-gray-700 border-l-4 border-amber-400' : '' }}">
+                    <span class="flex items-center">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                        </svg>
+                        Pesanan
+                        @php
+                            $pendingOrders = \App\Models\Order::where('status', 'pending')->count();
+                        @endphp
+                        @if($pendingOrders > 0)
+                            <span class="ml-auto bg-amber-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">{{ $pendingOrders }}</span>
+                        @endif
+                    </span>
+                </a>
+                @endcan
                 
                 @can('team.view-any')
                 <a href="{{ route('admin.team-members.index') }}" class="block px-4 py-3 hover:bg-gray-700 {{ request()->routeIs('admin.team-members.*') ? 'bg-gray-700 border-l-4 border-amber-400' : '' }}">

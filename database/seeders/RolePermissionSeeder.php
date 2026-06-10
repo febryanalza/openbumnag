@@ -129,6 +129,15 @@ class RolePermissionSeeder extends Seeder
             'database.migrate',
         ];
 
+        // Order Management Permissions
+        $orderPermissions = [
+            'order.view-any',
+            'order.view',
+            'order.update-status',
+            'order.delete',
+            'order.export',
+        ];
+
         // Merge all permissions
         $allPermissions = array_merge(
             $newsPermissions,
@@ -142,7 +151,8 @@ class RolePermissionSeeder extends Seeder
             $settingPermissions,
             $catalogPermissions,
             $userPermissions,
-            $databasePermissions
+            $databasePermissions,
+            $orderPermissions
         );
 
         // Create all permissions
@@ -156,7 +166,7 @@ class RolePermissionSeeder extends Seeder
         $superAdmin = Role::firstOrCreate(['name' => 'super_admin']);
         $superAdmin->syncPermissions(Permission::all());
 
-        // 2. Admin - Manage everything except users
+        // 2. Admin - Manage everything except users and database
         $admin = Role::firstOrCreate(['name' => 'admin']);
         $adminPermissions = array_merge(
             $newsPermissions,
@@ -168,7 +178,9 @@ class RolePermissionSeeder extends Seeder
             $teamPermissions,
             $contactPermissions,
             $settingPermissions,
-            $catalogPermissions
+            $catalogPermissions,
+            // order: admin can view, view-any, update-status, export but NOT delete
+            ['order.view-any', 'order.view', 'order.update-status', 'order.export']
         );
         $admin->syncPermissions($adminPermissions);
 
@@ -180,7 +192,9 @@ class RolePermissionSeeder extends Seeder
             $reportPermissions,
             $catalogPermissions,
             ['gallery.view-any', 'gallery.view', 'gallery.create'],
-            ['category.view-any', 'category.view']
+            ['category.view-any', 'category.view'],
+            // content_manager can view orders to monitor sales
+            ['order.view-any', 'order.view', 'order.export']
         );
         $contentManager->syncPermissions($contentManagerPermissions);
 

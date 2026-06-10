@@ -205,8 +205,8 @@
                         @endif
                         
                         <!-- Price & Action -->
-                        <div class="flex items-center justify-between pt-3 sm:pt-4 border-t border-gray-100">
-                            <div>
+                        <div class="pt-3 sm:pt-4 border-t border-gray-100">
+                            <div class="mb-3">
                                 <div class="text-lg sm:text-xl lg:text-2xl font-bold text-primary">
                                     {{ $catalog->formatted_price }}
                                 </div>
@@ -216,14 +216,32 @@
                                 </div>
                                 @endif
                             </div>
-                            <a href="{{ route('catalogs.show', $catalog->slug) }}" 
-                               class="inline-flex items-center px-3 sm:px-4 py-1.5 sm:py-2 bg-primary text-white text-xs sm:text-sm font-semibold rounded-lg hover:bg-primary-600 transition-colors duration-200 touch-target">
-                                Lihat
-                                <svg class="w-3 h-3 sm:w-4 sm:h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                                </svg>
-                            </a>
+                            <div class="flex items-center gap-2">
+                                <a href="{{ route('catalogs.show', $catalog->slug) }}" 
+                                   class="flex-1 flex items-center justify-center px-3 py-2 bg-gray-100 text-gray-700 text-xs sm:text-sm font-semibold rounded-lg hover:bg-gray-200 transition-colors duration-200 touch-target">
+                                    Lihat
+                                </a>
+                                @if($catalog->is_available && $catalog->stock > 0)
+                                <form action="{{ route('orders.add-to-cart', $catalog->id) }}" method="POST" class="flex-1">
+                                    @csrf
+                                    <input type="hidden" name="quantity" value="1">
+                                    <button type="submit"
+                                            class="w-full flex items-center justify-center gap-1 px-3 py-2 bg-primary text-white text-xs sm:text-sm font-semibold rounded-lg hover:bg-primary-600 transition-colors duration-200 touch-target">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                        </svg>
+                                        <span class="hidden xs:inline">Beli</span>
+                                    </button>
+                                </form>
+                                @else
+                                <button disabled
+                                        class="flex-1 flex items-center justify-center px-3 py-2 bg-gray-300 text-gray-500 text-xs sm:text-sm font-semibold rounded-lg cursor-not-allowed">
+                                    Habis
+                                </button>
+                                @endif
+                            </div>
                         </div>
+
                     </div>
                 </div>
                 @endforeach
