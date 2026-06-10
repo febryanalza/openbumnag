@@ -149,6 +149,9 @@
     <!-- Footer -->
     @include('layouts.partials.footer')
     
+    <!-- AI Chatbot Assistant -->
+    @include('layouts.partials.chatbot')
+
     <!-- Back to Top Button -->
     <button 
         x-data="{ show: false }"
@@ -156,7 +159,8 @@
         x-show="show"
         x-cloak
         @click="window.scrollTo({ top: 0, behavior: 'smooth' })"
-        class="fixed bottom-6 right-6 z-40 w-12 h-12 bg-primary text-white rounded-full shadow-lg hover:bg-primary-600 transition-all duration-300 flex items-center justify-center hover:scale-110 active:scale-95"
+        class="fixed z-40 w-12 h-12 bg-primary text-white rounded-full shadow-lg hover:bg-primary-600 transition-all duration-300 flex items-center justify-center hover:scale-110 active:scale-95"
+        style="bottom: 28px; right: 24px;"
         x-transition:enter="transition ease-out duration-300"
         x-transition:enter-start="opacity-0 translate-y-4"
         x-transition:enter-end="opacity-100 translate-y-0"

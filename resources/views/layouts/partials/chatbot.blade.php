@@ -258,13 +258,13 @@
     /* Mobile responsiveness */
     @media (max-width: 640px) {
         #bumnag-chat-launcher {
-            bottom: 24px;
+            bottom: 88px; /* di atas back-to-top button */
             right: 24px;
         }
 
         #chat-intro-tooltip {
             right: 16px;
-            bottom: 92px;
+            bottom: 156px;
             max-width: calc(100vw - 32px);
         }
 
