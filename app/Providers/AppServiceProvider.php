@@ -7,10 +7,12 @@ use App\Models\BumnagProfile;
 use App\Models\Catalog;
 use App\Models\Gallery;
 use App\Models\News;
+use App\Models\Order;
 use App\Models\Promotion;
 use App\Models\Report;
 use App\Models\Setting;
 use App\Observers\CacheObserver;
+use App\Observers\OrderObserver;
 use App\Observers\SettingObserver;
 use App\Services\CacheService;
 use Illuminate\Support\Facades\View;
@@ -33,6 +35,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // Register Setting Observer
         Setting::observe(SettingObserver::class);
+        
+        // Register Order Observer for payment integration
+        Order::observe(OrderObserver::class);
         
         // Register Cache Observer for homepage-related models
         // This automatically clears cache when these models are created/updated/deleted

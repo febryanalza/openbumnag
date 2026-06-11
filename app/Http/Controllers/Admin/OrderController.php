@@ -80,26 +80,45 @@ class OrderController extends Controller
     }
 
     /**
-     * Update status pesanan secara manual
+     * Update status pesanan secara manual (hanya untuk admin)
+     * 
+     * Route: PATCH /admin/orders/{order}/status
      */
     public function updateStatus(Request $request, Order $order)
     {
-        $request->validate([
+        $this->authorize('update', $order);
+
+        $validated = $request->validate([
             'status' => 'required|in:pending,paid,success,failed,cancelled,refunded',
             'notes'  => 'nullable|string|max:500',
         ]);
 
         $oldStatus = $order->status;
-        $order->updateStatus($request->status);
+        $newStatus = $validated['status'];
 
+        // Update status menggunakan method updateStatus (trigger observer)
+        $order->updateStatus($newStatus);
+        
+        // Tambahkan notes admin
         if ($request->filled('notes')) {
-            $order->notes = ($order->notes ? $order->notes . "\n" : '') . "[Admin] " . $request->notes;
-            $order->save();
+            $adminNotes = "[Admin] " . $validated['notes'];
+            $order->notes = ($order->notes ? $order->notes . "\n" : '') . $adminNotes;
         }
+
+        $order->save();
+
+        \Log::info("Admin updated order status", [
+            'order_id' => $order->id,
+            'order_number' => $order->order_number,
+            'previous_status' => $oldStatus,
+            'new_status' => $newStatus,
+            'admin_id' => auth()->id(),
+            'admin_email' => auth()->user()->email,
+        ]);
 
         return redirect()
             ->route('admin.orders.show', $order)
-            ->with('success', "Status pesanan #{$order->order_number} berhasil diubah dari {$oldStatus} menjadi {$request->status}.");
+            ->with('success', "Status pesanan #{$order->order_number} berhasil diubah dari {$oldStatus} menjadi {$newStatus}.");
     }
 
     /**

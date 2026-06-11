@@ -19,55 +19,86 @@ class PaymentController extends Controller
 
     /**
      * Webhook dari Midtrans untuk notifikasi pembayaran
+     * 
+     * Endpoint ini dipanggil oleh Midtrans server saat ada perubahan status pembayaran.
+     * Webhook ini otomatis mengupdate status order di dashboard admin.
      */
     public function midtransNotification(Request $request)
     {
         try {
-            Log::info('Midtrans Notification', $request->all());
+            Log::info('Midtrans Notification Received', [
+                'order_id' => $request->input('order_id'),
+                'transaction_status' => $request->input('transaction_status'),
+                'timestamp' => now(),
+            ]);
 
-            // Verifikasi notifikasi
+            // Verifikasi notifikasi dari Midtrans
             $verification = $this->midtransService->verifyNotification($request->all());
 
             if (!$verification['success']) {
-                Log::error('Midtrans Verification Failed', $verification);
+                Log::error('Midtrans Verification Failed', [
+                    'order_id' => $request->input('order_id'),
+                    'error' => $verification['error'],
+                ]);
                 return response()->json(['success' => false, 'message' => $verification['error']], 400);
             }
 
             $orderId = $request->input('order_id');
             $paymentStatus = $verification['payment_status'];
+            $transactionId = $request->input('transaction_id');
 
             // Cari order berdasarkan order_number
             $order = Order::where('order_number', $orderId)->firstOrFail();
 
-            // Update order status
+            // Simpan status lama untuk logging
+            $previousStatus = $order->status;
+
+            // Update order dengan method updateStatus (trigger observer)
+            $order->updateStatus($paymentStatus, $request->all());
+            
+            // Simpan transaction ID dan payment details
             $order->update([
-                'status' => $paymentStatus,
-                'transaction_id' => $request->input('transaction_id'),
+                'transaction_id' => $transactionId,
+                'payment_method' => $request->input('payment_type', 'midtrans'),
                 'payment_details' => $request->all(),
             ]);
 
-            // Jika pembayaran berhasil
-            if ($paymentStatus === 'success') {
-                // Kurangi stock produk
-                foreach ($order->items as $item) {
-                    if ($item->catalog) {
-                        $item->catalog->decrement('stock', $item->quantity);
-                    }
-                }
-
-                // Clear cart dari session
-                // TODO: Implementasi logic tambahan saat pembayaran berhasil
-                // - Kirim email notifikasi
-                // - Update status order di admin
-                // - Etc
+            // Jika pembayaran berhasil, set paid_at timestamp
+            if ($paymentStatus === 'success' && !$order->paid_at) {
+                $order->update(['paid_at' => now()]);
             }
 
-            Log::info("Order {$order->order_number} status updated to {$paymentStatus}");
+            // Log perubahan status
+            Log::info('Order Status Updated Successfully', [
+                'order_id' => $order->id,
+                'order_number' => $order->order_number,
+                'previous_status' => $previousStatus,
+                'new_status' => $paymentStatus,
+                'transaction_id' => $transactionId,
+                'customer_email' => $order->customer_email,
+                'total_amount' => $order->total_amount,
+                'timestamp' => now(),
+            ]);
 
-            return response()->json(['success' => true, 'message' => 'Notification processed']);
+            // Response success ke Midtrans
+            return response()->json([
+                'success' => true,
+                'message' => 'Notification processed successfully',
+                'order_number' => $order->order_number,
+                'status' => $order->status,
+            ], 200);
+
         } catch (\Exception $e) {
-            Log::error('Midtrans Webhook Error', ['error' => $e->getMessage()]);
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            Log::error('Midtrans Webhook Error', [
+                'error' => $e->getMessage(),
+                'order_id' => $request->input('order_id'),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 500);
         }
     }
 
