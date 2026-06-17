@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\News;
+use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -12,6 +13,12 @@ use Illuminate\Support\Str;
 
 class NewsController extends Controller
 {
+    protected ImageService $imageService;
+
+    public function __construct(ImageService $imageService)
+    {
+        $this->imageService = $imageService;
+}
     protected $statuses = [
         'draft' => 'Draft',
         'published' => 'Published',
@@ -98,27 +105,22 @@ class NewsController extends Controller
     public function uploadImage(Request $request)
     {
         $request->validate([
-            'file' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:5120', // 5MB max
+            'file' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
         ]);
 
         if ($request->hasFile('file')) {
-            $file = $request->file('file');
-            
-            // Generate unique filename
-            $filename = 'content_' . time() . '_' . Str::random(10) . '.' . $file->getClientOriginalExtension();
-            
-            // Store in news/content folder
-            $path = $file->storeAs('news/content', $filename, 'public');
-            
-            // Return URL for TinyMCE
-            return response()->json([
-                'location' => Storage::url($path)
-            ]);
+            // Optimasi gambar konten TinyMCE
+            $path = $this->imageService->processImage(
+                $request->file('file'),
+                'news/content',
+                'content',
+                false // Tidak perlu thumbnail untuk gambar konten
+            );
+
+            return response()->json(['location' => Storage::url($path)]);
         }
 
-        return response()->json([
-            'error' => 'No file uploaded'
-        ], 400);
+        return response()->json(['error' => 'No file uploaded'], 400);
     }
 
     /**
@@ -140,9 +142,14 @@ class NewsController extends Controller
             'meta_keywords' => 'nullable|string|max:500',
         ]);
 
-        // Handle featured image upload
+        // Handle featured image upload – optimasi & generate thumbnail
         if ($request->hasFile('featured_image')) {
-            $validated['featured_image'] = $request->file('featured_image')->store('news', 'public');
+            $validated['featured_image'] = $this->imageService->processImage(
+                $request->file('featured_image'),
+                'news',
+                'featured',
+                true
+            );
         }
 
         // Set defaults
@@ -211,15 +218,15 @@ class NewsController extends Controller
 
         // Handle featured image
         if ($request->hasFile('featured_image')) {
-            // Delete old image
-            if ($news->featured_image) {
-                Storage::disk('public')->delete($news->featured_image);
-            }
-            $validated['featured_image'] = $request->file('featured_image')->store('news', 'public');
+            $this->imageService->deleteImage($news->featured_image);
+            $validated['featured_image'] = $this->imageService->processImage(
+                $request->file('featured_image'),
+                'news',
+                'featured',
+                true
+            );
         } elseif ($request->boolean('remove_featured_image')) {
-            if ($news->featured_image) {
-                Storage::disk('public')->delete($news->featured_image);
-            }
+            $this->imageService->deleteImage($news->featured_image);
             $validated['featured_image'] = null;
         }
 

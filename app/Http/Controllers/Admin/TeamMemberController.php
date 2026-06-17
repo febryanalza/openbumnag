@@ -4,11 +4,18 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\TeamMember;
+use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class TeamMemberController extends Controller
 {
+    protected ImageService $imageService;
+
+    public function __construct(ImageService $imageService)
+    {
+        $this->imageService = $imageService;
+}
     /**
      * Divisions available
      */
@@ -122,9 +129,14 @@ class TeamMemberController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        // Handle photo upload
+        // Handle photo upload – optimasi dengan preset avatar
         if ($request->hasFile('photo')) {
-            $validated['photo'] = $request->file('photo')->store('team-members', 'public');
+            $validated['photo'] = $this->imageService->processImage(
+                $request->file('photo'),
+                'team-members',
+                'avatar',
+                true
+            );
         }
 
         // Set defaults
@@ -176,18 +188,20 @@ class TeamMemberController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        // Handle photo upload
+        // Handle photo upload – optimasi dengan preset avatar
         if ($request->hasFile('photo')) {
-            // Delete old photo
-            if ($teamMember->photo) {
-                Storage::disk('public')->delete($teamMember->photo);
-            }
-            $validated['photo'] = $request->file('photo')->store('team-members', 'public');
+            $this->imageService->deleteImage($teamMember->photo);
+            $validated['photo'] = $this->imageService->processImage(
+                $request->file('photo'),
+                'team-members',
+                'avatar',
+                true
+            );
         }
 
         // Handle photo removal
         if ($request->boolean('remove_photo') && $teamMember->photo) {
-            Storage::disk('public')->delete($teamMember->photo);
+            $this->imageService->deleteImage($teamMember->photo);
             $validated['photo'] = null;
         }
 

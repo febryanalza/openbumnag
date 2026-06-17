@@ -5,12 +5,19 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\BumnagProfile;
 use App\Models\Catalog;
+use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class CatalogController extends Controller
 {
+    protected ImageService $imageService;
+
+    public function __construct(ImageService $imageService)
+    {
+        $this->imageService = $imageService;
+    }
     protected $categories = [
         'pertanian' => 'Pertanian',
         'peternakan' => 'Peternakan',
@@ -146,16 +153,26 @@ class CatalogController extends Controller
             'images.*.max' => 'Ukuran setiap gambar maksimal 2MB.',
         ]);
 
-        // Handle featured image upload
+        // Handle featured image upload – optimize & generate thumbnail
         if ($request->hasFile('featured_image')) {
-            $validated['featured_image'] = $request->file('featured_image')->store('catalogs', 'public');
+            $validated['featured_image'] = $this->imageService->processImage(
+                $request->file('featured_image'),
+                'catalogs',
+                'featured',
+                true
+            );
         }
 
-        // Handle multiple gallery images
+        // Handle multiple gallery images – optimize each one
         if ($request->hasFile('images')) {
             $uploadedImages = [];
             foreach ($request->file('images') as $image) {
-                $uploadedImages[] = $image->store('catalogs/gallery', 'public');
+                $uploadedImages[] = $this->imageService->processImage(
+                    $image,
+                    'catalogs/gallery',
+                    'gallery',
+                    true
+                );
             }
             $validated['images'] = $uploadedImages;
         }
@@ -230,13 +247,16 @@ class CatalogController extends Controller
 
         // Handle featured image
         if ($request->boolean('remove_image') && $catalog->featured_image) {
-            Storage::disk('public')->delete($catalog->featured_image);
+            $this->imageService->deleteImage($catalog->featured_image);
             $validated['featured_image'] = null;
         } elseif ($request->hasFile('featured_image')) {
-            if ($catalog->featured_image) {
-                Storage::disk('public')->delete($catalog->featured_image);
-            }
-            $validated['featured_image'] = $request->file('featured_image')->store('catalogs', 'public');
+            $this->imageService->deleteImage($catalog->featured_image);
+            $validated['featured_image'] = $this->imageService->processImage(
+                $request->file('featured_image'),
+                'catalogs',
+                'featured',
+                true
+            );
         } else {
             unset($validated['featured_image']);
         }
@@ -247,7 +267,7 @@ class CatalogController extends Controller
         
         if (!empty($imagesToRemove)) {
             foreach ($imagesToRemove as $imagePath) {
-                Storage::disk('public')->delete($imagePath);
+                $this->imageService->deleteImage($imagePath);
                 $currentImages = array_filter($currentImages, fn($img) => $img !== $imagePath);
             }
         }
@@ -255,7 +275,12 @@ class CatalogController extends Controller
         // Handle new gallery images upload
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $image) {
-                $currentImages[] = $image->store('catalogs/gallery', 'public');
+                $currentImages[] = $this->imageService->processImage(
+                    $image,
+                    'catalogs/gallery',
+                    'gallery',
+                    true
+                );
             }
         }
 
@@ -286,15 +311,9 @@ class CatalogController extends Controller
     {
         $name = $catalog->name;
 
-        // Delete associated image
-        if ($catalog->featured_image) {
-            Storage::disk('public')->delete($catalog->featured_image);
-        }
-        if ($catalog->images) {
-            foreach ($catalog->images as $image) {
-                Storage::disk('public')->delete($image);
-            }
-        }
+        // Delete associated images + thumbnails
+        $this->imageService->deleteImage($catalog->featured_image);
+        $this->imageService->deleteImages($catalog->images ?? []);
 
         $catalog->delete();
 

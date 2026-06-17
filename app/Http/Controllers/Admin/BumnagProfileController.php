@@ -4,12 +4,19 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\BumnagProfile;
+use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class BumnagProfileController extends Controller
 {
+    protected ImageService $imageService;
+
+    public function __construct(ImageService $imageService)
+    {
+        $this->imageService = $imageService;
+}
     /**
      * Display a listing of BUMNag profiles.
      */
@@ -114,14 +121,24 @@ class BumnagProfileController extends Controller
             'banner.max' => 'Ukuran banner maksimal 4MB.',
         ]);
 
-        // Handle logo upload
+        // Handle logo upload – resize ke max 400px, optimasi
         if ($request->hasFile('logo')) {
-            $validated['logo'] = $request->file('logo')->store('bumnag/logos', 'public');
+            $validated['logo'] = $this->imageService->processImage(
+                $request->file('logo'),
+                'bumnag/logos',
+                'logo',
+                false
+            );
         }
 
-        // Handle banner upload
+        // Handle banner upload – resize ke max 1920px wide
         if ($request->hasFile('banner')) {
-            $validated['banner'] = $request->file('banner')->store('bumnag/banners', 'public');
+            $validated['banner'] = $this->imageService->processImage(
+                $request->file('banner'),
+                'bumnag/banners',
+                'banner',
+                true
+            );
         }
 
         $validated['is_active'] = $request->boolean('is_active');
@@ -192,26 +209,32 @@ class BumnagProfileController extends Controller
 
         // Handle logo
         if ($request->boolean('remove_logo') && $bumnagProfile->logo) {
-            Storage::disk('public')->delete($bumnagProfile->logo);
+            $this->imageService->deleteImage($bumnagProfile->logo);
             $validated['logo'] = null;
         } elseif ($request->hasFile('logo')) {
-            if ($bumnagProfile->logo) {
-                Storage::disk('public')->delete($bumnagProfile->logo);
-            }
-            $validated['logo'] = $request->file('logo')->store('bumnag/logos', 'public');
+            $this->imageService->deleteImage($bumnagProfile->logo);
+            $validated['logo'] = $this->imageService->processImage(
+                $request->file('logo'),
+                'bumnag/logos',
+                'logo',
+                false
+            );
         } else {
             unset($validated['logo']);
         }
 
         // Handle banner
         if ($request->boolean('remove_banner') && $bumnagProfile->banner) {
-            Storage::disk('public')->delete($bumnagProfile->banner);
+            $this->imageService->deleteImage($bumnagProfile->banner);
             $validated['banner'] = null;
         } elseif ($request->hasFile('banner')) {
-            if ($bumnagProfile->banner) {
-                Storage::disk('public')->delete($bumnagProfile->banner);
-            }
-            $validated['banner'] = $request->file('banner')->store('bumnag/banners', 'public');
+            $this->imageService->deleteImage($bumnagProfile->banner);
+            $validated['banner'] = $this->imageService->processImage(
+                $request->file('banner'),
+                'bumnag/banners',
+                'banner',
+                true
+            );
         } else {
             unset($validated['banner']);
         }

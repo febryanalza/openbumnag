@@ -4,12 +4,19 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Gallery;
+use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 class GalleryController extends Controller
 {
+    protected ImageService $imageService;
+
+    public function __construct(ImageService $imageService)
+    {
+        $this->imageService = $imageService;
+}
     protected $fileTypes = [
         'image' => 'Gambar',
         'video' => 'Video',
@@ -126,9 +133,19 @@ class GalleryController extends Controller
             'order' => 'nullable|integer|min:0',
         ]);
 
-        // Handle file upload
+        // Handle file upload – optimasi jika gambar, pass-through jika video
         $file = $request->file('file');
-        $validated['file_path'] = $file->store('galleries', 'public');
+        if ($validated['file_type'] === 'image') {
+            $validated['file_path'] = $this->imageService->processImage(
+                $file,
+                'galleries',
+                'gallery',
+                true
+            );
+        } else {
+            // Video: simpan tanpa processing
+            $validated['file_path'] = $file->store('galleries', 'public');
+        }
         $validated['mime_type'] = $file->getMimeType();
         $validated['file_size'] = $file->getSize();
 
@@ -195,14 +212,22 @@ class GalleryController extends Controller
             'order' => 'nullable|integer|min:0',
         ]);
 
-        // Handle file upload
+        // Handle file upload – optimasi jika gambar, pass-through jika video
         if ($request->hasFile('file')) {
-            // Delete old file
             if ($gallery->file_path) {
-                Storage::disk('public')->delete($gallery->file_path);
+                $this->imageService->deleteImage($gallery->file_path);
             }
             $file = $request->file('file');
-            $validated['file_path'] = $file->store('galleries', 'public');
+            if ($validated['file_type'] === 'image') {
+                $validated['file_path'] = $this->imageService->processImage(
+                    $file,
+                    'galleries',
+                    'gallery',
+                    true
+                );
+            } else {
+                $validated['file_path'] = $file->store('galleries', 'public');
+            }
             $validated['mime_type'] = $file->getMimeType();
             $validated['file_size'] = $file->getSize();
         }
@@ -253,8 +278,10 @@ class GalleryController extends Controller
     {
         $gallery = Gallery::onlyTrashed()->findOrFail($id);
 
-        // Delete file
-        if ($gallery->file_path) {
+        // Delete file + thumbnail jika gambar
+        if ($gallery->file_path && $gallery->file_type === 'image') {
+            $this->imageService->deleteImage($gallery->file_path);
+        } elseif ($gallery->file_path) {
             Storage::disk('public')->delete($gallery->file_path);
         }
 

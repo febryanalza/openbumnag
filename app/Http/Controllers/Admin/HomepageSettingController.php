@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Services\CacheService;
+use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -18,6 +19,12 @@ use Illuminate\Support\Facades\Storage;
  */
 class HomepageSettingController extends Controller
 {
+    protected ImageService $imageService;
+
+    public function __construct(ImageService $imageService)
+    {
+        $this->imageService = $imageService;
+}
     /**
      * Homepage setting sections with their keys and labels
      */
@@ -176,29 +183,29 @@ class HomepageSettingController extends Controller
             if ($config['type'] === 'image' && $request->hasFile("settings.{$key}")) {
                 $file = $request->file("settings.{$key}");
                 
-                // Delete old image if exists
+                // Hapus gambar lama + thumbnail
                 $oldSetting = Setting::where('key', $key)->first();
-                if ($oldSetting && $oldSetting->value && Storage::disk('public')->exists($oldSetting->value)) {
-                    Storage::disk('public')->delete($oldSetting->value);
+                if ($oldSetting && $oldSetting->value) {
+                    $this->imageService->deleteImage($oldSetting->value);
                 }
                 
-                // Determine storage folder based on setting key
-                $folder = match(true) {
-                    str_starts_with($key, 'site_logo') => 'site-logos',
-                    str_starts_with($key, 'site_favicon') => 'site-logos',
-                    str_starts_with($key, 'about_team_logo') => 'team-logos',
-                    default => 'settings',
+                // Tentukan folder & preset berdasarkan key
+                [$folder, $preset] = match(true) {
+                    str_starts_with($key, 'site_logo')   => ['site-logos', 'logo'],
+                    str_starts_with($key, 'site_favicon') => ['site-logos', 'logo'],
+                    str_starts_with($key, 'about_team_logo') => ['team-logos', 'logo'],
+                    default => ['settings', 'featured'],
                 };
                 
-                // Store new image
-                $path = $file->store($folder, 'public');
+                // Optimasi & simpan gambar
+                $path = $this->imageService->processImage($file, $folder, $preset, false);
                 
                 Setting::updateOrCreate(
                     ['key' => $key],
                     [
-                        'value' => $path,
-                        'type' => 'image',
-                        'group' => 'homepage',
+                        'value'       => $path,
+                        'type'        => 'image',
+                        'group'       => 'homepage',
                         'description' => $config['label'],
                     ]
                 );
@@ -275,8 +282,9 @@ class HomepageSettingController extends Controller
             return back()->with('error', "Maksimal {$maxSlides} gambar hero yang dapat diupload.");
         }
 
+        // Upload hero image – optimasi ke preset banner (lebar penuh)
         $file = $request->file('image');
-        $path = $file->store('hero-images', 'public');
+        $path = $this->imageService->processImage($file, 'hero-images', 'banner', false);
 
         // Add to hero images array
         $heroImages[] = [

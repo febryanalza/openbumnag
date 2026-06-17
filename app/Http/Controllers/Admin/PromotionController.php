@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Promotion;
+use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -12,6 +13,12 @@ use Illuminate\Support\Str;
 
 class PromotionController extends Controller
 {
+    protected ImageService $imageService;
+
+    public function __construct(ImageService $imageService)
+    {
+        $this->imageService = $imageService;
+}
     protected $statuses = [
         'draft' => 'Draft',
         'active' => 'Aktif',
@@ -140,16 +147,26 @@ class PromotionController extends Controller
             'is_featured' => 'boolean',
         ]);
 
-        // Handle featured image upload
+        // Handle featured image upload – optimasi
         if ($request->hasFile('featured_image')) {
-            $validated['featured_image'] = $request->file('featured_image')->store('promotions', 'public');
+            $validated['featured_image'] = $this->imageService->processImage(
+                $request->file('featured_image'),
+                'promotions',
+                'featured',
+                true
+            );
         }
 
-        // Handle multiple gallery images
+        // Handle multiple gallery images – optimasi
         if ($request->hasFile('images')) {
             $uploadedImages = [];
             foreach ($request->file('images') as $image) {
-                $uploadedImages[] = $image->store('promotions/gallery', 'public');
+                $uploadedImages[] = $this->imageService->processImage(
+                    $image,
+                    'promotions/gallery',
+                    'gallery',
+                    true
+                );
             }
             $validated['images'] = $uploadedImages;
         }
@@ -231,15 +248,15 @@ class PromotionController extends Controller
 
         // Handle featured image
         if ($request->hasFile('featured_image')) {
-            // Delete old image
-            if ($promotion->featured_image) {
-                Storage::disk('public')->delete($promotion->featured_image);
-            }
-            $validated['featured_image'] = $request->file('featured_image')->store('promotions', 'public');
+            $this->imageService->deleteImage($promotion->featured_image);
+            $validated['featured_image'] = $this->imageService->processImage(
+                $request->file('featured_image'),
+                'promotions',
+                'featured',
+                true
+            );
         } elseif ($request->boolean('remove_featured_image')) {
-            if ($promotion->featured_image) {
-                Storage::disk('public')->delete($promotion->featured_image);
-            }
+            $this->imageService->deleteImage($promotion->featured_image);
             $validated['featured_image'] = null;
         }
 
@@ -249,7 +266,7 @@ class PromotionController extends Controller
         
         if (!empty($imagesToRemove)) {
             foreach ($imagesToRemove as $imagePath) {
-                Storage::disk('public')->delete($imagePath);
+                $this->imageService->deleteImage($imagePath);
                 $currentImages = array_filter($currentImages, fn($img) => $img !== $imagePath);
             }
         }
@@ -257,7 +274,12 @@ class PromotionController extends Controller
         // Handle new gallery images upload
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $image) {
-                $currentImages[] = $image->store('promotions/gallery', 'public');
+                $currentImages[] = $this->imageService->processImage(
+                    $image,
+                    'promotions/gallery',
+                    'gallery',
+                    true
+                );
             }
         }
 
