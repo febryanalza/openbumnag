@@ -103,7 +103,10 @@ class PaymentController extends Controller
     }
 
     /**
-     * Cek status pembayaran
+     * Cek status pembayaran dan sinkronkan ke database
+     *
+     * BUG #3 FIX: Selain membaca status dari Midtrans, endpoint ini sekarang
+     * juga meng-update status order di database jika ada perubahan.
      */
     public function checkStatus($orderId)
     {
@@ -111,19 +114,55 @@ class PaymentController extends Controller
             $order = Order::findOrFail($orderId);
 
             // Get status dari Midtrans
-            $midtransStatus = $this->midtransService->getTransactionStatus($order->order_number);
+            $midtransResult = $this->midtransService->getTransactionStatus($order->order_number);
 
-            if (!$midtransStatus['success']) {
+            if (!$midtransResult['success']) {
                 return response()->json([
-                    'success' => false,
-                    'message' => $midtransStatus['error'],
+                    'success'      => false,
+                    'message'      => $midtransResult['error'],
+                    'order_status' => $order->status,
                 ], 400);
             }
 
+            $statusData        = $midtransResult['data'];
+            $transactionStatus = $statusData->transaction_status ?? null;
+            $fraudStatus       = $statusData->fraud_status ?? null;
+
+            // Map status Midtrans ke status aplikasi
+            $verification = $this->midtransService->mapPaymentStatus([
+                'transaction_status' => $transactionStatus,
+                'fraud_status'       => $fraudStatus,
+            ]);
+
+            // Update database jika status berubah dari pending
+            if ($verification !== 'pending' && $order->status === 'pending') {
+                $previousStatus = $order->status;
+
+                $order->updateStatus($verification);
+                $order->update([
+                    'transaction_id' => $statusData->transaction_id ?? null,
+                    'payment_method' => $statusData->payment_type ?? 'midtrans',
+                ]);
+
+                if ($verification === 'success' && !$order->paid_at) {
+                    $order->update(['paid_at' => now()]);
+                }
+
+                $order->refresh();
+
+                Log::info('Order status synced via checkStatus', [
+                    'order_id'        => $order->id,
+                    'order_number'    => $order->order_number,
+                    'previous_status' => $previousStatus,
+                    'new_status'      => $verification,
+                ]);
+            }
+
             return response()->json([
-                'success' => true,
-                'order_status' => $order->status,
-                'midtrans_status' => $midtransStatus['data'],
+                'success'          => true,
+                'order_status'     => $order->status,
+                'midtrans_status'  => $statusData,
+                'status_updated'   => $order->wasChanged('status'),
             ]);
         } catch (\Exception $e) {
             return response()->json([

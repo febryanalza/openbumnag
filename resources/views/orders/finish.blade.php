@@ -34,7 +34,8 @@
                 </div>
                 <div class="flex justify-between items-center py-2 border-b border-gray-200">
                     <span class="text-gray-600 font-medium">Status</span>
-                    <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-semibold">
+                    {{-- BUG #3 FIX: Status badge diperbarui via JS polling jika masih pending --}}
+                    <span id="order-status-badge" class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-semibold">
                         {{ $order->status_badge['label'] }}
                     </span>
                 </div>
@@ -92,4 +93,72 @@
         </div>
     </div>
 </section>
+
+{{--
+    BUG #3 FIX – Status Polling Fallback
+    Jika status order masih "pending" saat halaman ini dibuka (bisa terjadi jika
+    controller belum berhasil update karena Midtrans belum mencatat pembayaran),
+    lakukan polling ke checkStatus endpoint. Endpoint checkStatus sudah diperbaiki
+    agar juga meng-update status di database, bukan hanya membaca.
+--}}
+@if($order->status === 'pending')
+<script>
+(function() {
+    const orderId     = {{ $order->id }};
+    const statusBadge = document.getElementById('order-status-badge');
+    const maxRetries  = 6;    // Maksimal 6 kali polling
+    const interval    = 5000; // Polling setiap 5 detik
+    let   retryCount  = 0;
+
+    const statusLabels = {
+        'pending'   : { label: 'Menunggu',    cls: 'bg-yellow-100 text-yellow-700' },
+        'paid'      : { label: 'Dibayar',      cls: 'bg-green-100 text-green-700' },
+        'success'   : { label: 'Berhasil',     cls: 'bg-green-100 text-green-700' },
+        'failed'    : { label: 'Gagal',        cls: 'bg-red-100 text-red-700' },
+        'cancelled' : { label: 'Dibatalkan',   cls: 'bg-gray-100 text-gray-600' },
+        'refunded'  : { label: 'Dikembalikan', cls: 'bg-blue-100 text-blue-700' },
+    };
+
+    function pollStatus() {
+        if (retryCount >= maxRetries) return;
+        retryCount++;
+
+        fetch(`/api/payment/check-status/${orderId}`, {
+            method : 'POST',
+            headers: {
+                'X-CSRF-TOKEN' : document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+                'Accept'       : 'application/json',
+                'Content-Type' : 'application/json',
+            },
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success && data.order_status && data.order_status !== 'pending') {
+                // Status sudah berubah – perbarui badge di halaman tanpa reload
+                const info = statusLabels[data.order_status];
+                if (info && statusBadge) {
+                    statusBadge.textContent = info.label;
+                    statusBadge.className   = `px-3 py-1 rounded-full text-sm font-semibold ${info.cls}`;
+                }
+                // Hentikan polling – status sudah final
+                return;
+            }
+            // Masih pending, jadwalkan retry berikutnya
+            if (retryCount < maxRetries) {
+                setTimeout(pollStatus, interval);
+            }
+        })
+        .catch(() => {
+            // Error jaringan, tetap coba lagi
+            if (retryCount < maxRetries) {
+                setTimeout(pollStatus, interval);
+            }
+        });
+    }
+
+    // Mulai polling setelah 3 detik (beri waktu server untuk memproses update pertama)
+    setTimeout(pollStatus, 3000);
+})();
+</script>
+@endif
 @endsection

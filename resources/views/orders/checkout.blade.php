@@ -167,11 +167,30 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    const form = document.getElementById('checkout-form');
+    const form     = document.getElementById('checkout-form');
     const payButton = document.getElementById('pay-button');
+
+    // =========================================================================
+    // BUG #4 FIX – IDEMPOTENCY GUARD (Frontend)
+    // Simpan snap_token & order_id setelah order pertama kali dibuat.
+    // Jika user klik lagi, langsung panggil snap.pay() dengan token yang sudah ada.
+    // =========================================================================
+    let currentSnapToken  = null;
+    let currentOrderId    = null;
+    let isRequestInFlight = false; // Guard untuk mencegah request ganda simultan
 
     payButton.addEventListener('click', async function(e) {
         e.preventDefault();
+
+        // Cegah klik ganda saat request sedang berjalan
+        if (isRequestInFlight) return;
+
+        // Jika sudah ada snap token (order sudah dibuat sebelumnya),
+        // langsung buka kembali popup Midtrans tanpa membuat order baru
+        if (currentSnapToken && currentOrderId) {
+            openSnapPayment(currentSnapToken, currentOrderId);
+            return;
+        }
 
         // Validate form
         if (!form.checkValidity()) {
@@ -179,51 +198,76 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        // Disable button
-        payButton.disabled = true;
-        payButton.textContent = 'Memproses...';
+        // Set flag dan disable button
+        isRequestInFlight = true;
+        payButton.disabled     = true;
+        payButton.textContent  = 'Memproses...';
 
         try {
             // Get form data
             const formData = new FormData(form);
             const data = Object.fromEntries(formData);
 
-            // Create order
+            // Create order (backend juga memiliki idempotency guard)
             const response = await axios.post('{{ route("orders.create") }}', data);
 
             if (response.data.success) {
-                // Trigger Midtrans Snap
-                snap.pay(response.data.snap_token, {
-                    onSuccess: function(result) {
-                        // Payment success - redirect to finish page
-                        window.location.href = `{{ route('orders.finish', '') }}/${response.data.order_id}`;
-                    },
-                    onPending: function(result) {
-                        // Payment pending - redirect to unfinish page
-                        window.location.href = `{{ route('orders.unfinish', '') }}/${response.data.order_id}`;
-                    },
-                    onError: function(result) {
-                        // Payment error - redirect to error page
-                        window.location.href = `{{ route('orders.error', '') }}/${response.data.order_id}`;
-                    },
-                    onClose: function() {
-                        // Customer close payment popup
-                        payButton.disabled = false;
-                        payButton.textContent = 'Bayar Sekarang';
-                    }
-                });
+                // Simpan token dan order_id untuk idempotency
+                currentSnapToken = response.data.snap_token;
+                currentOrderId   = response.data.order_id;
+
+                openSnapPayment(currentSnapToken, currentOrderId);
             } else {
                 alert('Error: ' + response.data.message);
-                payButton.disabled = false;
-                payButton.textContent = 'Bayar Sekarang';
+                resetButton();
             }
         } catch (error) {
             console.error(error);
             alert('Error: ' + (error.response?.data?.message || error.message));
-            payButton.disabled = false;
-            payButton.textContent = 'Bayar Sekarang';
+            resetButton();
+        } finally {
+            isRequestInFlight = false;
         }
     });
+
+    function openSnapPayment(snapToken, orderId) {
+        snap.pay(snapToken, {
+            onSuccess: function(result) {
+                // Payment success – redirect ke finish page
+                payButton.disabled    = true;
+                payButton.textContent = 'Mengarahkan...';
+                window.location.href = `{{ route('orders.finish', '') }}/${orderId}`;
+            },
+            onPending: function(result) {
+                // Payment pending – redirect ke unfinish page
+                payButton.disabled    = true;
+                payButton.textContent = 'Mengarahkan...';
+                window.location.href = `{{ route('orders.unfinish', '') }}/${orderId}`;
+            },
+            onError: function(result) {
+                // Payment error – redirect ke error page
+                payButton.disabled    = true;
+                payButton.textContent = 'Mengarahkan...';
+                window.location.href = `{{ route('orders.error', '') }}/${orderId}`;
+            },
+            onClose: function() {
+                // User menutup popup tanpa bayar
+                // Re-enable button agar bisa buka kembali popup
+                // Snap token tetap tersimpan – tidak perlu buat order baru
+                payButton.disabled    = false;
+                payButton.textContent = 'Lanjutkan Pembayaran';
+            }
+        });
+    }
+
+    function resetButton() {
+        payButton.disabled    = false;
+        payButton.textContent = 'Bayar Sekarang';
+        // Reset flag agar bisa buat order baru jika memang error
+        currentSnapToken = null;
+        currentOrderId   = null;
+    }
 });
 </script>
 @endsection
+

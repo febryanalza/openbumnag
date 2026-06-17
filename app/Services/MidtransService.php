@@ -154,7 +154,7 @@ class MidtransService
      * @param array $notification Data notifikasi
      * @return string Status pembayaran
      */
-    protected function mapPaymentStatus($notification)
+    public function mapPaymentStatus($notification)
     {
         $transactionStatus = $notification['transaction_status'];
         $fraudStatus = $notification['fraud_status'] ?? null;
