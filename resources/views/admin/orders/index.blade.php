@@ -68,14 +68,48 @@
         </div>
         @can('order.export')
         <a href="{{ route('admin.orders.export', request()->query()) }}"
+           title="Export data pesanan sesuai filter yang aktif"
            class="px-4 py-2 bg-green-600 text-white text-sm font-semibold rounded-lg hover:bg-green-700 transition-colors flex items-center gap-1">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
             </svg>
             Export CSV
+            @if(request()->hasAny(['search', 'status', 'date_from', 'date_to']))
+            <span class="ml-1 bg-green-400 text-green-900 text-xs font-bold px-1.5 py-0.5 rounded-full">Filter</span>
+            @endif
         </a>
         @endcan
     </form>
+
+    {{-- Indikator Filter Aktif --}}
+    @if(request()->hasAny(['search', 'status', 'date_from', 'date_to']))
+    <div class="mt-3 flex flex-wrap items-center gap-2 text-xs">
+        <span class="text-gray-500 font-medium">Filter aktif:</span>
+        @if(request('search'))
+        <span class="inline-flex items-center gap-1 bg-blue-50 text-blue-700 border border-blue-200 px-2 py-1 rounded-full">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"></path></svg>
+            Cari: <strong>{{ request('search') }}</strong>
+        </span>
+        @endif
+        @if(request('status'))
+        @php $statusLabelsFilter = ['pending'=>'Menunggu','paid'=>'Dibayar','success'=>'Berhasil','failed'=>'Gagal','cancelled'=>'Dibatalkan','refunded'=>'Dikembalikan']; @endphp
+        <span class="inline-flex items-center gap-1 bg-purple-50 text-purple-700 border border-purple-200 px-2 py-1 rounded-full">
+            Status: <strong>{{ $statusLabelsFilter[request('status')] ?? request('status') }}</strong>
+        </span>
+        @endif
+        @if(request('date_from'))
+        <span class="inline-flex items-center gap-1 bg-orange-50 text-orange-700 border border-orange-200 px-2 py-1 rounded-full">
+            Dari: <strong>{{ \Carbon\Carbon::parse(request('date_from'))->format('d M Y') }}</strong>
+        </span>
+        @endif
+        @if(request('date_to'))
+        <span class="inline-flex items-center gap-1 bg-orange-50 text-orange-700 border border-orange-200 px-2 py-1 rounded-full">
+            Sampai: <strong>{{ \Carbon\Carbon::parse(request('date_to'))->format('d M Y') }}</strong>
+        </span>
+        @endif
+        <span class="text-gray-400">— Export CSV akan mengikuti filter ini</span>
+    </div>
+    @endif
 </div>
 
 {{-- Orders Table --}}

@@ -122,33 +122,72 @@ class OrderController extends Controller
     }
 
     /**
-     * Export orders ke CSV
+     * Export orders ke CSV (mengikuti filter yang sama dengan halaman index)
      */
     public function export(Request $request)
     {
         $query = Order::with('items')->latest();
 
+        // Filter by status
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
+        // Filter by search (order number or customer name/email)
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('order_number', 'like', "%{$search}%")
+                  ->orWhere('customer_name', 'like', "%{$search}%")
+                  ->orWhere('customer_email', 'like', "%{$search}%");
+            });
+        }
+
+        // Filter by date range
+        if ($request->filled('date_from')) {
+            $query->whereDate('created_at', '>=', $request->date_from);
+        }
+        if ($request->filled('date_to')) {
+            $query->whereDate('created_at', '<=', $request->date_to);
+        }
+
         $orders = $query->get();
 
-        $filename = 'orders_' . date('Ymd_His') . '.csv';
+        // Buat nama file yang mencerminkan filter aktif
+        $filenameParts = ['orders'];
+        if ($request->filled('status'))    $filenameParts[] = $request->status;
+        if ($request->filled('date_from')) $filenameParts[] = 'from' . $request->date_from;
+        if ($request->filled('date_to'))   $filenameParts[] = 'to' . $request->date_to;
+        $filenameParts[] = date('Ymd_His');
+        $filename = implode('_', $filenameParts) . '.csv';
 
         $headers = [
             'Content-Type'        => 'text/csv',
             'Content-Disposition' => "attachment; filename=\"{$filename}\"",
         ];
 
-        $callback = function () use ($orders) {
+        $callback = function () use ($orders, $request) {
             $file = fopen('php://output', 'w');
-            // Header
+
+            // Tulis info filter aktif sebagai komentar di baris pertama
+            $filterInfo = [];
+            if ($request->filled('search'))    $filterInfo[] = 'Pencarian: ' . $request->search;
+            if ($request->filled('status'))    $filterInfo[] = 'Status: ' . $request->status;
+            if ($request->filled('date_from')) $filterInfo[] = 'Dari: ' . $request->date_from;
+            if ($request->filled('date_to'))   $filterInfo[] = 'Sampai: ' . $request->date_to;
+            if (!empty($filterInfo)) {
+                fputcsv($file, ['Filter Aktif: ' . implode(' | ', $filterInfo)]);
+            }
+            fputcsv($file, ['Total Data: ' . $orders->count() . ' pesanan']);
+            fputcsv($file, []); // baris kosong pemisah
+
+            // Header kolom
             fputcsv($file, [
                 'No. Pesanan', 'Nama Pelanggan', 'Email', 'Telepon',
                 'Kota', 'Subtotal', 'Pajak', 'Ongkir', 'Total',
                 'Status', 'Tanggal',
             ]);
+
             foreach ($orders as $order) {
                 fputcsv($file, [
                     $order->order_number,
