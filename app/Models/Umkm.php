@@ -5,17 +5,23 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 /**
- * @mixin IdeHelperBumnagProfile
+ * App\Models\Umkm
+ *
+ * Merepresentasikan Unit Usaha Mikro, Kecil, dan Menengah (UMKM)
+ * yang dikelola di bawah naungan BUMNag.
+ * Setiap UMKM dapat memiliki satu manager (user dengan role 'manager').
  */
-class BumnagProfile extends Model
+class Umkm extends Model
 {
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
+        'manager_id',
         'name',
         'nagari_name',
         'slug',
@@ -51,37 +57,39 @@ class BumnagProfile extends Model
     ];
 
     protected $casts = [
-        'images' => 'array',
-        'operating_hours' => 'array',
+        'images'           => 'array',
+        'operating_hours'  => 'array',
         'established_date' => 'date',
-        'latitude' => 'decimal:7',
-        'longitude' => 'decimal:7',
-        'is_active' => 'boolean',
+        'latitude'         => 'decimal:7',
+        'longitude'        => 'decimal:7',
+        'is_active'        => 'boolean',
     ];
 
     protected static function boot()
     {
         parent::boot();
 
-        static::creating(function ($profile) {
-            if (empty($profile->slug)) {
-                $profile->slug = static::generateUniqueSlug($profile->name);
+        static::creating(function ($umkm) {
+            if (empty($umkm->slug)) {
+                $umkm->slug = static::generateUniqueSlug($umkm->name);
             }
         });
 
-        static::updating(function ($profile) {
-            if ($profile->isDirty('name') && empty($profile->slug)) {
-                $profile->slug = static::generateUniqueSlug($profile->name, $profile->id);
+        static::updating(function ($umkm) {
+            if ($umkm->isDirty('name') && empty($umkm->slug)) {
+                $umkm->slug = static::generateUniqueSlug($umkm->name, $umkm->id);
             }
         });
     }
 
-    // Helper method to generate unique slug
-    protected static function generateUniqueSlug($name, $ignoreId = null)
+    /**
+     * Generate unique slug dari nama UMKM.
+     */
+    protected static function generateUniqueSlug(string $name, ?int $ignoreId = null): string
     {
-        $slug = Str::slug($name);
+        $slug         = Str::slug($name);
         $originalSlug = $slug;
-        $count = 1;
+        $count        = 1;
 
         while (static::where('slug', $slug)
             ->when($ignoreId, fn($query) => $query->where('id', '!=', $ignoreId))
@@ -92,17 +100,28 @@ class BumnagProfile extends Model
         return $slug;
     }
 
-    // Scopes
+    // ==================== SCOPES ====================
+
     public function scopeActive($query)
     {
         return $query->where('is_active', true);
     }
 
+    // ==================== RELATIONSHIPS ====================
+
     /**
-     * Get the catalogs for the BUMNag profile.
+     * Manager yang mengelola UMKM ini.
+     */
+    public function manager(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'manager_id');
+    }
+
+    /**
+     * Katalog produk milik UMKM ini.
      */
     public function catalogs(): HasMany
     {
-        return $this->hasMany(Catalog::class);
+        return $this->hasMany(Catalog::class, 'umkm_id');
     }
 }

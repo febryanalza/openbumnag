@@ -3,10 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\BumnagProfile;
+use App\Models\Umkm;
 use App\Models\Catalog;
 use App\Services\ImageService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
@@ -18,6 +19,7 @@ class CatalogController extends Controller
     {
         $this->imageService = $imageService;
     }
+
     protected $categories = [
         'pertanian' => 'Pertanian',
         'peternakan' => 'Peternakan',
@@ -30,24 +32,55 @@ class CatalogController extends Controller
     ];
 
     protected $units = [
-        'pcs' => 'Pcs',
-        'kg' => 'Kg',
-        'gram' => 'Gram',
+        'pcs'   => 'Pcs',
+        'kg'    => 'Kg',
+        'gram'  => 'Gram',
         'liter' => 'Liter',
-        'ml' => 'mL',
-        'pack' => 'Pack',
-        'box' => 'Box',
+        'ml'    => 'mL',
+        'pack'  => 'Pack',
+        'box'   => 'Box',
         'lusin' => 'Lusin',
-        'unit' => 'Unit',
+        'unit'  => 'Unit',
         'paket' => 'Paket',
     ];
+
+    /**
+     * Dapatkan query UMKM sesuai peran pengguna.
+     * Manager hanya bisa melihat UMKM miliknya.
+     */
+    private function getUmkmQuery()
+    {
+        $user = Auth::user();
+        if ($user->hasRole('manager') && !$user->hasRole(['super_admin', 'admin', 'content_manager'])) {
+            return Umkm::where('manager_id', $user->id);
+        }
+        return Umkm::query();
+    }
+
+    /**
+     * Dapatkan umkm_id filter untuk manager.
+     */
+    private function getManagerUmkmId(): ?int
+    {
+        $user = Auth::user();
+        if ($user->hasRole('manager') && !$user->hasRole(['super_admin', 'admin', 'content_manager'])) {
+            return $user->umkm?->id;
+        }
+        return null;
+    }
 
     /**
      * Display a listing of catalogs.
      */
     public function index(Request $request)
     {
-        $query = Catalog::with('bumnagProfile');
+        $query = Catalog::with('umkm');
+
+        // Jika manager, batasi hanya ke UMKM-nya
+        $managerUmkmId = $this->getManagerUmkmId();
+        if ($managerUmkmId) {
+            $query->where('umkm_id', $managerUmkmId);
+        }
 
         // Search
         if ($search = $request->get('search')) {
@@ -58,9 +91,9 @@ class CatalogController extends Controller
             });
         }
 
-        // Filter by BUMNag
-        if ($bumnagId = $request->get('bumnag_profile_id')) {
-            $query->where('bumnag_profile_id', $bumnagId);
+        // Filter by UMKM
+        if (!$managerUmkmId && ($umkmId = $request->get('umkm_id'))) {
+            $query->where('umkm_id', $umkmId);
         }
 
         // Filter by category
@@ -84,26 +117,31 @@ class CatalogController extends Controller
         }
 
         // Sorting
-        $sortField = $request->get('sort', 'created_at');
+        $sortField     = $request->get('sort', 'created_at');
         $sortDirection = $request->get('direction', 'desc');
         $allowedSortFields = ['name', 'price', 'stock', 'created_at', 'view_count'];
-        
+
         if (in_array($sortField, $allowedSortFields)) {
             $query->orderBy($sortField, $sortDirection);
         }
 
         $catalogs = $query->paginate(12)->withQueryString();
-        $bumnagProfiles = BumnagProfile::active()->orderBy('name')->pluck('name', 'id');
-        
-        // Stats
+        $umkms    = $this->getUmkmQuery()->active()->orderBy('name')->pluck('name', 'id');
+
+        // Stats (dibatasi untuk manager)
+        $statsQuery = Catalog::query();
+        if ($managerUmkmId) {
+            $statsQuery->where('umkm_id', $managerUmkmId);
+        }
+
         $stats = [
-            'total' => Catalog::count(),
-            'available' => Catalog::where('is_available', true)->count(),
-            'featured' => Catalog::where('is_featured', true)->count(),
-            'out_of_stock' => Catalog::where('stock', 0)->count(),
+            'total'        => (clone $statsQuery)->count(),
+            'available'    => (clone $statsQuery)->where('is_available', true)->count(),
+            'featured'     => (clone $statsQuery)->where('is_featured', true)->count(),
+            'out_of_stock' => (clone $statsQuery)->where('stock', 0)->count(),
         ];
 
-        return view('admin.catalogs.index', compact('catalogs', 'bumnagProfiles', 'stats') + [
+        return view('admin.catalogs.index', compact('catalogs', 'umkms', 'stats') + [
             'categories' => $this->categories,
         ]);
     }
@@ -113,12 +151,12 @@ class CatalogController extends Controller
      */
     public function create()
     {
-        $bumnagProfiles = BumnagProfile::active()->orderBy('name')->pluck('name', 'id');
-        
+        $umkms = $this->getUmkmQuery()->active()->orderBy('name')->pluck('name', 'id');
+
         return view('admin.catalogs.create', [
-            'bumnagProfiles' => $bumnagProfiles,
+            'umkms'      => $umkms,
             'categories' => $this->categories,
-            'units' => $this->units,
+            'units'      => $this->units,
         ]);
     }
 
@@ -128,32 +166,38 @@ class CatalogController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'bumnag_profile_id' => ['required', 'exists:bumnag_profiles,id'],
-            'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'price' => ['nullable', 'numeric', 'min:0'],
-            'unit' => ['nullable', 'string', 'max:50'],
-            'stock' => ['required', 'integer', 'min:0'],
-            'sku' => ['nullable', 'string', 'max:100', 'unique:catalogs,sku'],
-            'category' => ['nullable', 'string', 'max:100'],
-            'featured_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
-            'images' => ['nullable', 'array', 'max:10'],
-            'images.*' => ['image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
-            'is_available' => ['boolean'],
-            'is_featured' => ['boolean'],
-            'specifications' => ['nullable', 'string'],
+            'umkm_id'       => ['required', 'exists:umkms,id'],
+            'name'          => ['required', 'string', 'max:255'],
+            'description'   => ['nullable', 'string'],
+            'price'         => ['nullable', 'numeric', 'min:0'],
+            'unit'          => ['nullable', 'string', 'max:50'],
+            'stock'         => ['required', 'integer', 'min:0'],
+            'sku'           => ['nullable', 'string', 'max:100', 'unique:catalogs,sku'],
+            'category'      => ['nullable', 'string', 'max:100'],
+            'featured_image'=> ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'images'        => ['nullable', 'array', 'max:10'],
+            'images.*'      => ['image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'is_available'  => ['boolean'],
+            'is_featured'   => ['boolean'],
+            'specifications'=> ['nullable', 'string'],
         ], [
-            'bumnag_profile_id.required' => 'Pilih BUMNag.',
-            'name.required' => 'Nama produk wajib diisi.',
-            'stock.required' => 'Stok wajib diisi.',
-            'featured_image.image' => 'File harus berupa gambar.',
-            'featured_image.max' => 'Ukuran gambar maksimal 2MB.',
-            'images.max' => 'Maksimal 10 gambar galeri.',
-            'images.*.image' => 'Semua file harus berupa gambar.',
-            'images.*.max' => 'Ukuran setiap gambar maksimal 2MB.',
+            'umkm_id.required'         => 'Pilih UMKM.',
+            'name.required'            => 'Nama produk wajib diisi.',
+            'stock.required'           => 'Stok wajib diisi.',
+            'featured_image.image'     => 'File harus berupa gambar.',
+            'featured_image.max'       => 'Ukuran gambar maksimal 2MB.',
+            'images.max'               => 'Maksimal 10 gambar galeri.',
+            'images.*.image'           => 'Semua file harus berupa gambar.',
+            'images.*.max'             => 'Ukuran setiap gambar maksimal 2MB.',
         ]);
 
-        // Handle featured image upload – optimize & generate thumbnail
+        // Pastikan manager hanya bisa buat catalog untuk UMKM-nya sendiri
+        $managerUmkmId = $this->getManagerUmkmId();
+        if ($managerUmkmId && $validated['umkm_id'] != $managerUmkmId) {
+            abort(403, 'Anda hanya dapat menambah produk ke UMKM yang Anda kelola.');
+        }
+
+        // Handle featured image upload
         if ($request->hasFile('featured_image')) {
             $validated['featured_image'] = $this->imageService->processImage(
                 $request->file('featured_image'),
@@ -163,7 +207,7 @@ class CatalogController extends Controller
             );
         }
 
-        // Handle multiple gallery images – optimize each one
+        // Handle multiple gallery images
         if ($request->hasFile('images')) {
             $uploadedImages = [];
             foreach ($request->file('images') as $image) {
@@ -178,7 +222,7 @@ class CatalogController extends Controller
         }
 
         $validated['is_available'] = $request->boolean('is_available');
-        $validated['is_featured'] = $request->boolean('is_featured');
+        $validated['is_featured']  = $request->boolean('is_featured');
 
         // Parse specifications if JSON
         if (!empty($validated['specifications'])) {
@@ -198,10 +242,16 @@ class CatalogController extends Controller
      */
     public function show(Catalog $catalog)
     {
-        $catalog->load('bumnagProfile');
+        // Pastikan manager hanya bisa lihat catalog UMKM-nya
+        $managerUmkmId = $this->getManagerUmkmId();
+        if ($managerUmkmId && $catalog->umkm_id !== $managerUmkmId) {
+            abort(403);
+        }
+
+        $catalog->load('umkm');
         return view('admin.catalogs.show', compact('catalog') + [
             'categories' => $this->categories,
-            'units' => $this->units,
+            'units'      => $this->units,
         ]);
     }
 
@@ -210,12 +260,18 @@ class CatalogController extends Controller
      */
     public function edit(Catalog $catalog)
     {
-        $bumnagProfiles = BumnagProfile::active()->orderBy('name')->pluck('name', 'id');
-        
+        // Pastikan manager hanya bisa edit catalog UMKM-nya
+        $managerUmkmId = $this->getManagerUmkmId();
+        if ($managerUmkmId && $catalog->umkm_id !== $managerUmkmId) {
+            abort(403);
+        }
+
+        $umkms = $this->getUmkmQuery()->active()->orderBy('name')->pluck('name', 'id');
+
         return view('admin.catalogs.edit', compact('catalog') + [
-            'bumnagProfiles' => $bumnagProfiles,
+            'umkms'      => $umkms,
             'categories' => $this->categories,
-            'units' => $this->units,
+            'units'      => $this->units,
         ]);
     }
 
@@ -224,26 +280,36 @@ class CatalogController extends Controller
      */
     public function update(Request $request, Catalog $catalog)
     {
+        // Pastikan manager hanya bisa update catalog UMKM-nya
+        $managerUmkmId = $this->getManagerUmkmId();
+        if ($managerUmkmId && $catalog->umkm_id !== $managerUmkmId) {
+            abort(403);
+        }
+
         $validated = $request->validate([
-            'bumnag_profile_id' => ['required', 'exists:bumnag_profiles,id'],
-            'name' => ['required', 'string', 'max:255'],
-            'slug' => ['nullable', 'string', 'max:255', Rule::unique('catalogs')->ignore($catalog->id)],
-            'description' => ['nullable', 'string'],
-            'price' => ['nullable', 'numeric', 'min:0'],
-            'unit' => ['nullable', 'string', 'max:50'],
-            'stock' => ['required', 'integer', 'min:0'],
-            'sku' => ['nullable', 'string', 'max:100', Rule::unique('catalogs')->ignore($catalog->id)],
-            'category' => ['nullable', 'string', 'max:100'],
-            'featured_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
-            'images' => ['nullable', 'array', 'max:10'],
-            'images.*' => ['image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'umkm_id'               => ['required', 'exists:umkms,id'],
+            'name'                  => ['required', 'string', 'max:255'],
+            'slug'                  => ['nullable', 'string', 'max:255', Rule::unique('catalogs')->ignore($catalog->id)],
+            'description'           => ['nullable', 'string'],
+            'price'                 => ['nullable', 'numeric', 'min:0'],
+            'unit'                  => ['nullable', 'string', 'max:50'],
+            'stock'                 => ['required', 'integer', 'min:0'],
+            'sku'                   => ['nullable', 'string', 'max:100', Rule::unique('catalogs')->ignore($catalog->id)],
+            'category'              => ['nullable', 'string', 'max:100'],
+            'featured_image'        => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'images'                => ['nullable', 'array', 'max:10'],
+            'images.*'              => ['image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
             'remove_gallery_images' => ['nullable', 'array'],
-            'remove_gallery_images.*' => ['string'],
-            'is_available' => ['boolean'],
-            'is_featured' => ['boolean'],
-            'specifications' => ['nullable', 'string'],
-            'remove_image' => ['boolean'],
+            'remove_gallery_images.*'=> ['string'],
+            'is_available'          => ['boolean'],
+            'is_featured'           => ['boolean'],
+            'specifications'        => ['nullable', 'string'],
+            'remove_image'          => ['boolean'],
         ]);
+
+        if ($managerUmkmId && $validated['umkm_id'] != $managerUmkmId) {
+            abort(403, 'Anda hanya dapat memindahkan produk ke UMKM yang Anda kelola.');
+        }
 
         // Handle featured image
         if ($request->boolean('remove_image') && $catalog->featured_image) {
@@ -262,9 +328,9 @@ class CatalogController extends Controller
         }
 
         // Handle gallery images removal
-        $currentImages = $catalog->images ?? [];
+        $currentImages  = $catalog->images ?? [];
         $imagesToRemove = $request->input('remove_gallery_images', []);
-        
+
         if (!empty($imagesToRemove)) {
             foreach ($imagesToRemove as $imagePath) {
                 $this->imageService->deleteImage($imagePath);
@@ -284,12 +350,10 @@ class CatalogController extends Controller
             }
         }
 
-        $validated['images'] = array_values($currentImages); // Re-index array
-
+        $validated['images']       = array_values($currentImages);
         $validated['is_available'] = $request->boolean('is_available');
-        $validated['is_featured'] = $request->boolean('is_featured');
-        unset($validated['remove_image']);
-        unset($validated['remove_gallery_images']);
+        $validated['is_featured']  = $request->boolean('is_featured');
+        unset($validated['remove_image'], $validated['remove_gallery_images']);
 
         // Parse specifications if JSON
         if (!empty($validated['specifications'])) {
@@ -309,9 +373,13 @@ class CatalogController extends Controller
      */
     public function destroy(Catalog $catalog)
     {
+        $managerUmkmId = $this->getManagerUmkmId();
+        if ($managerUmkmId && $catalog->umkm_id !== $managerUmkmId) {
+            abort(403);
+        }
+
         $name = $catalog->name;
 
-        // Delete associated images + thumbnails
         $this->imageService->deleteImage($catalog->featured_image);
         $this->imageService->deleteImages($catalog->images ?? []);
 
@@ -329,17 +397,24 @@ class CatalogController extends Controller
     {
         $request->validate([
             'action' => ['required', 'in:delete,make_available,make_unavailable,make_featured,remove_featured'],
-            'ids' => ['required', 'array'],
-            'ids.*' => ['integer'],
+            'ids'    => ['required', 'array'],
+            'ids.*'  => ['integer'],
         ]);
 
-        $ids = $request->input('ids');
+        $ids    = $request->input('ids');
         $action = $request->input('action');
-        $count = 0;
+        $count  = 0;
+
+        // Jika manager, pastikan hanya bisa bulk action pada UMKM-nya
+        $managerUmkmId = $this->getManagerUmkmId();
+        $query = Catalog::whereIn('id', $ids);
+        if ($managerUmkmId) {
+            $query->where('umkm_id', $managerUmkmId);
+        }
 
         switch ($action) {
             case 'delete':
-                $catalogs = Catalog::whereIn('id', $ids)->get();
+                $catalogs = $query->get();
                 foreach ($catalogs as $catalog) {
                     if ($catalog->featured_image) {
                         Storage::disk('public')->delete($catalog->featured_image);
@@ -350,19 +425,19 @@ class CatalogController extends Controller
                 $message = "{$count} produk berhasil dihapus.";
                 break;
             case 'make_available':
-                $count = Catalog::whereIn('id', $ids)->update(['is_available' => true]);
+                $count   = $query->update(['is_available' => true]);
                 $message = "{$count} produk berhasil diaktifkan.";
                 break;
             case 'make_unavailable':
-                $count = Catalog::whereIn('id', $ids)->update(['is_available' => false]);
+                $count   = $query->update(['is_available' => false]);
                 $message = "{$count} produk berhasil dinonaktifkan.";
                 break;
             case 'make_featured':
-                $count = Catalog::whereIn('id', $ids)->update(['is_featured' => true]);
+                $count   = $query->update(['is_featured' => true]);
                 $message = "{$count} produk dijadikan unggulan.";
                 break;
             case 'remove_featured':
-                $count = Catalog::whereIn('id', $ids)->update(['is_featured' => false]);
+                $count   = $query->update(['is_featured' => false]);
                 $message = "{$count} produk dihapus dari unggulan.";
                 break;
         }
@@ -375,6 +450,11 @@ class CatalogController extends Controller
      */
     public function updateStock(Request $request, Catalog $catalog)
     {
+        $managerUmkmId = $this->getManagerUmkmId();
+        if ($managerUmkmId && $catalog->umkm_id !== $managerUmkmId) {
+            abort(403);
+        }
+
         $validated = $request->validate([
             'stock' => ['required', 'integer', 'min:0'],
         ]);

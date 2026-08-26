@@ -11,9 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('bumnag_profiles', function (Blueprint $table) {
+        Schema::create('umkms', function (Blueprint $table) {
             $table->id();
-            $table->string('name'); // Nama BUMNag
+
+            // Manager user (nullable - UMKM bisa belum punya manager)
+            $table->foreignId('manager_id')
+                ->nullable()
+                ->constrained('users')
+                ->nullOnDelete();
+
+            $table->string('name'); // Nama UMKM
             $table->string('nagari_name'); // Nama Nagari
             $table->string('slug')->unique();
             $table->text('tagline')->nullable();
@@ -25,13 +32,13 @@ return new class extends Migration
             $table->string('logo')->nullable();
             $table->string('banner')->nullable();
             $table->json('images')->nullable();
-            
+
             // Legal Information
             $table->string('legal_entity_number')->nullable();
             $table->date('established_date')->nullable();
             $table->string('notary_name')->nullable();
             $table->string('deed_number')->nullable();
-            
+
             // Contact Information
             $table->text('address')->nullable();
             $table->string('postal_code')->nullable();
@@ -39,7 +46,7 @@ return new class extends Migration
             $table->string('fax')->nullable();
             $table->string('email')->nullable();
             $table->string('website')->nullable();
-            
+
             // Social Media
             $table->string('facebook')->nullable();
             $table->string('instagram')->nullable();
@@ -47,17 +54,20 @@ return new class extends Migration
             $table->string('youtube')->nullable();
             $table->string('tiktok')->nullable();
             $table->string('whatsapp')->nullable();
-            
+
             // Coordinates for map
             $table->decimal('latitude', 10, 7)->nullable();
             $table->decimal('longitude', 10, 7)->nullable();
-            
+
             // Operating Hours
             $table->json('operating_hours')->nullable();
-            
+
             $table->boolean('is_active')->default(true);
             $table->timestamps();
             $table->softDeletes();
+
+            $table->index('manager_id');
+            $table->index('is_active');
         });
     }
 
@@ -66,6 +76,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('bumnag_profiles');
+        Schema::dropIfExists('umkms');
     }
 };

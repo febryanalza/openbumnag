@@ -3,7 +3,7 @@
 namespace App\Providers;
 
 use App\Helpers\SettingHelper;
-use App\Models\BumnagProfile;
+use App\Models\Umkm;
 use App\Models\Catalog;
 use App\Models\Gallery;
 use App\Models\News;
@@ -46,7 +46,7 @@ class AppServiceProvider extends ServiceProvider
         Promotion::observe(CacheObserver::class);
         Gallery::observe(CacheObserver::class);
         Catalog::observe(CacheObserver::class);
-        BumnagProfile::observe(CacheObserver::class);
+        Umkm::observe(CacheObserver::class);
         
         // Share settings to all views (use CacheService for better performance)
         View::composer('*', function ($view) {

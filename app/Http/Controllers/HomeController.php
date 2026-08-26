@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\SettingHelper;
-use App\Models\BumnagProfile;
+use App\Models\Umkm;
 use App\Models\Catalog;
 use App\Models\Gallery;
 use App\Models\News;
@@ -33,7 +33,7 @@ class HomeController extends Controller
 
         return view('home', [
             'heroImages' => $homepageData['heroImages'],
-            'bumnagProfiles' => $homepageData['bumnagProfiles'],
+            'umkms' => $homepageData['umkms'],
             'latestNews' => $homepageData['latestNews'],
             'latestReports' => $homepageData['latestReports'],
             'promotions' => $homepageData['promotions'],
@@ -47,27 +47,27 @@ class HomeController extends Controller
      */
     public function about(): View
     {
-        $bumnagProfiles = BumnagProfile::where('is_active', true)
+        $umkms = Umkm::where('is_active', true)
             ->orderBy('name', 'asc')
             ->get();
-        
+
         $settings = CacheService::getHomepageSettings();
-        
-        return view('about', compact('bumnagProfiles', 'settings'));
+
+        return view('about', compact('umkms', 'settings'));
     }
 
     /**
      * Display single BUMNag profile detail with products.
      */
-    public function bumnagDetail(string $slug): View
+    public function umkmDetail(string $slug): View
     {
-        // Get BUMNag profile
-        $bumnag = BumnagProfile::where('slug', $slug)
+        // Get UMKM
+        $umkm = Umkm::where('slug', $slug)
             ->where('is_active', true)
             ->firstOrFail();
 
-        // Get all products/catalogs related to this BUMNag
-        $products = Catalog::where('bumnag_profile_id', $bumnag->id)
+        // Get all products/catalogs related to this UMKM
+        $products = Catalog::where('umkm_id', $umkm->id)
             ->where('is_available', true)
             ->orderBy('is_featured', 'desc')
             ->orderBy('name', 'asc')
@@ -75,16 +75,16 @@ class HomeController extends Controller
 
         // Get statistics
         $stats = [
-            'total_products' => Catalog::where('bumnag_profile_id', $bumnag->id)->count(),
-            'available_products' => Catalog::where('bumnag_profile_id', $bumnag->id)
+            'total_products'     => Catalog::where('umkm_id', $umkm->id)->count(),
+            'available_products' => Catalog::where('umkm_id', $umkm->id)
                 ->where('is_available', true)
                 ->count(),
-            'featured_products' => Catalog::where('bumnag_profile_id', $bumnag->id)
+            'featured_products'  => Catalog::where('umkm_id', $umkm->id)
                 ->where('is_featured', true)
                 ->count(),
         ];
 
-        return view('bumnag.show', compact('bumnag', 'products', 'stats'));
+        return view('umkm.show', compact('umkm', 'products', 'stats'));
     }
 
     /**

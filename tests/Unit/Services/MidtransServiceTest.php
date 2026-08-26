@@ -5,7 +5,7 @@ namespace Tests\Unit\Services;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Catalog;
-use App\Models\BumnagProfile;
+use App\Models\Umkm;
 use App\Services\MidtransService;
 use Tests\TestCase;
 use Mockery;

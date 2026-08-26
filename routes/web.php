@@ -20,8 +20,8 @@ Route::post('/kontak', [ContactController::class, 'store'])->name('contact.store
 Route::get('/galeri', [GalleryController::class, 'index'])->name('gallery');
 Route::get('/galeri/{id}', [GalleryController::class, 'show'])->name('gallery.show');
 
-// BUMNag Profile Routes
-Route::get('/bumnag/{slug}', [HomeController::class, 'bumnagDetail'])->name('bumnag.show');
+// UMKM Routes
+Route::get('/umkm/{slug}', [HomeController::class, 'umkmDetail'])->name('umkm.show');
 
 // News Routes
 Route::get('/berita', [HomeController::class, 'news'])->name('news.index');

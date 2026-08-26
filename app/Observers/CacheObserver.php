@@ -43,7 +43,7 @@ class CacheObserver
         $className = class_basename($model);
 
         match ($className) {
-            'News', 'Report', 'Promotion', 'Gallery', 'Catalog', 'BumnagProfile' 
+            'News', 'Report', 'Promotion', 'Gallery', 'Catalog', 'Umkm' 
                 => CacheService::clearHomepageCache(),
             'Setting' 
                 => CacheService::clearSettingsCache(),

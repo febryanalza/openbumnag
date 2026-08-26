@@ -56,7 +56,7 @@
                     <select name="unit_usaha" 
                             class="w-full px-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary text-sm sm:text-base">
                         <option value="">Semua Unit Usaha</option>
-                        @foreach($bumnagProfiles as $profile)
+                        @foreach($umkms as $profile)
                         <option value="{{ $profile->id }}" {{ request('unit_usaha') == $profile->id ? 'selected' : '' }}>
                             {{ $profile->name }}
                         </option>
@@ -150,7 +150,7 @@
                         <!-- Unit Usaha Badge -->
                         <div class="mb-2">
                             <span class="inline-block px-2 sm:px-3 py-1 bg-primary/10 text-primary text-xs font-semibold rounded-full truncate max-w-full">
-                                {{ $catalog->bumnagProfile->name }}
+                                {{ $catalog->umkm->name }}
                             </span>
                         </div>
                         

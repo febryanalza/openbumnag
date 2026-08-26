@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\Auth\LoginController;
-use App\Http\Controllers\Admin\BumnagProfileController;
+use App\Http\Controllers\Admin\UmkmController;
 use App\Http\Controllers\Admin\CatalogController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ContactController;
@@ -102,18 +102,18 @@ Route::middleware(['web', 'admin.access'])->prefix('admin')->name('admin.')->gro
         Route::patch('/{order}/status', [OrderController::class, 'updateStatus'])->name('update-status');
     });
     
-    // BUMNag Profiles Management (requires permission)
-    Route::middleware(['check.permission:profile.view-any'])->prefix('bumnag-profiles')->name('bumnag-profiles.')->group(function () {
-        Route::get('/', [BumnagProfileController::class, 'index'])->name('index');
-        Route::get('/create', [BumnagProfileController::class, 'create'])->name('create');
-        Route::post('/', [BumnagProfileController::class, 'store'])->name('store');
-        Route::get('/{bumnagProfile}', [BumnagProfileController::class, 'show'])->name('show')->withTrashed();
-        Route::get('/{bumnagProfile}/edit', [BumnagProfileController::class, 'edit'])->name('edit');
-        Route::put('/{bumnagProfile}', [BumnagProfileController::class, 'update'])->name('update');
-        Route::delete('/{bumnagProfile}', [BumnagProfileController::class, 'destroy'])->name('destroy');
-        Route::patch('/{id}/restore', [BumnagProfileController::class, 'restore'])->name('restore');
-        Route::delete('/{id}/force', [BumnagProfileController::class, 'forceDelete'])->name('force-delete');
-        Route::post('/bulk-action', [BumnagProfileController::class, 'bulkAction'])->name('bulk-action');
+    // UMKM Management (requires permission)
+    Route::middleware(['check.permission:umkm.view-any'])->prefix('umkms')->name('umkms.')->group(function () {
+        Route::get('/', [UmkmController::class, 'index'])->name('index');
+        Route::get('/create', [UmkmController::class, 'create'])->name('create');
+        Route::post('/', [UmkmController::class, 'store'])->name('store');
+        Route::get('/{umkm}', [UmkmController::class, 'show'])->name('show')->withTrashed();
+        Route::get('/{umkm}/edit', [UmkmController::class, 'edit'])->name('edit');
+        Route::put('/{umkm}', [UmkmController::class, 'update'])->name('update');
+        Route::delete('/{umkm}', [UmkmController::class, 'destroy'])->name('destroy');
+        Route::patch('/{id}/restore', [UmkmController::class, 'restore'])->name('restore');
+        Route::delete('/{id}/force', [UmkmController::class, 'forceDelete'])->name('force-delete');
+        Route::post('/bulk-action', [UmkmController::class, 'bulkAction'])->name('bulk-action');
     });
     
     // Galleries Management (requires permission)

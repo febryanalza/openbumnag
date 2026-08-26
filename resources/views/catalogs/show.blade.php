@@ -60,9 +60,9 @@
             <!-- Product Info -->
             <div>
                 <!-- Unit Usaha Badge -->
-                <a href="{{ route('catalogs.index', ['unit_usaha' => $catalog->bumnagProfile->id]) }}" 
+                <a href="{{ route('catalogs.index', ['unit_usaha' => $catalog->umkm->id]) }}" 
                    class="inline-block px-3 sm:px-4 py-1.5 sm:py-2 bg-primary/10 text-primary text-xs sm:text-sm font-semibold rounded-full hover:bg-primary/20 transition-colors mb-3 sm:mb-4">
-                    {{ $catalog->bumnagProfile->name }}
+                    {{ $catalog->umkm->name }}
                 </a>
                 
                 <!-- Product Name -->
@@ -239,7 +239,7 @@
 <section class="py-10 sm:py-12 lg:py-16 bg-gray-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 class="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-6 sm:mb-8">
-            Produk Lainnya dari {{ $catalog->bumnagProfile->name }}
+            Produk Lainnya dari {{ $catalog->umkm->name }}
         </h2>
         
         <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">

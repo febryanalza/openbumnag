@@ -97,9 +97,9 @@
             </p>
         </div>
 
-        @if($bumnagProfiles->count() > 0)
+        @if($umkms->count() > 0)
         <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            @foreach($bumnagProfiles as $index => $profile)
+            @foreach($umkms as $index => $profile)
             <div class="group bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2" data-aos="fade-up" data-aos-delay="{{ $index * 100 }}">
                 @if($profile->banner)
                 <div class="relative h-48 overflow-hidden">
@@ -129,7 +129,7 @@
                     <p class="text-gray-600 mb-4 line-clamp-3">{{ Str::limit($profile->about, 120) }}</p>
                     @endif
                     
-                    <a href="{{ route('bumnag.show', $profile->slug) }}" 
+                    <a href="{{ route('umkm.show', $profile->slug) }}" 
                        class="inline-flex items-center text-primary font-semibold hover:text-primary-600 transition-colors">
                         Selengkapnya
                         <svg class="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">

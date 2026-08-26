@@ -28,7 +28,7 @@
             @endif
             <div>
                 <h2 class="text-xl font-bold">{{ $catalog->name }}</h2>
-                <p class="text-white/80">{{ $catalog->bumnagProfile->name ?? '-' }}</p>
+                <p class="text-white/80">{{ $catalog->umkm->name ?? '-' }}</p>
                 <p class="text-white/60 text-sm mt-1">{{ $catalog->formatted_price }} • Stok: {{ $catalog->stock }} {{ $catalog->unit }}</p>
             </div>
         </div>
@@ -45,10 +45,10 @@
             </div>
             <div class="p-6 space-y-4">
                 <div>
-                    <label for="bumnag_profile_id" class="block text-sm font-medium text-gray-700 mb-1">BUMNag <span class="text-red-500">*</span></label>
-                    <select name="bumnag_profile_id" id="bumnag_profile_id" required class="block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-amber-500 focus:border-amber-500">
-                        @foreach($bumnagProfiles as $id => $name)
-                            <option value="{{ $id }}" {{ old('bumnag_profile_id', $catalog->bumnag_profile_id) == $id ? 'selected' : '' }}>{{ $name }}</option>
+                    <label for="umkm_id" class="block text-sm font-medium text-gray-700 mb-1">UMKM <span class="text-red-500">*</span></label>
+                    <select name="umkm_id" id="umkm_id" required class="block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-amber-500 focus:border-amber-500">
+                        @foreach($umkms as $id => $name)
+                            <option value="{{ $id }}" {{ old('umkm_id', $catalog->umkm_id) == $id ? 'selected' : '' }}>{{ $name }}</option>
                         @endforeach
                     </select>
                 </div>

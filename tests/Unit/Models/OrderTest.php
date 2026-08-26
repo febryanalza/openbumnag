@@ -5,7 +5,7 @@ namespace Tests\Unit\Models;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Catalog;
-use App\Models\BumnagProfile;
+use App\Models\Umkm;
 use App\Models\User;
 use Tests\TestCase;
 
@@ -17,14 +17,14 @@ class OrderTest extends TestCase
 {
     protected $user;
     protected $catalog;
-    protected $bumnagProfile;
+    protected $umkm;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->user = User::factory()->create();
-        $this->bumnagProfile = BumnagProfile::factory()->create();
-        $this->catalog = Catalog::factory()->for($this->bumnagProfile)->create();
+        $this->umkm = Umkm::factory()->create();
+        $this->catalog = Catalog::factory()->for($this->umkm)->create();
     }
 
     /**

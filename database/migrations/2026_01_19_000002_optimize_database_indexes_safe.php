@@ -99,14 +99,10 @@ return new class extends Migration
             }
         });
 
-        // Optimasi BumnagProfiles Table
-        Schema::table('bumnag_profiles', function (Blueprint $table) use ($indexExists) {
-            if (!$indexExists('bumnag_profiles', 'bumnag_profiles_is_active_index')) {
-                $table->index('is_active');
-            }
-            if (!$indexExists('bumnag_profiles', 'bumnag_profiles_nagari_name_index')) {
-                $table->index('nagari_name');
-            }
+        // Optimasi UMKMs Table
+        Schema::table('umkms', function (Blueprint $table) use ($indexExists) {
+            // Index sudah ditambahkan di migration create_umkms_table
+            // Skip jika sudah ada
         });
 
         // Optimasi Galleries Table
@@ -201,8 +197,7 @@ return new class extends Migration
         $dropIndexIfExists('promotions', 'promotions_category_id_status_promotion_type_index');
         $dropIndexIfExists('promotions', 'promotions_discount_percentage_index');
 
-        $dropIndexIfExists('bumnag_profiles', 'bumnag_profiles_is_active_index');
-        $dropIndexIfExists('bumnag_profiles', 'bumnag_profiles_nagari_name_index');
+        // (umkms indexes dropped via create_umkms_table migration)
 
         $dropIndexIfExists('galleries', 'galleries_file_type_index');
         $dropIndexIfExists('galleries', 'galleries_created_at_index');

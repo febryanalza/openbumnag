@@ -3,7 +3,7 @@
 namespace Tests\Feature\Controllers;
 
 use App\Models\Catalog;
-use App\Models\BumnagProfile;
+use App\Models\Umkm;
 use App\Models\Review;
 use App\Models\User;
 use Tests\TestCase;
@@ -17,13 +17,13 @@ class CatalogControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected $bumnagProfile;
+    protected $umkm;
     protected $catalog;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->bumnagProfile = BumnagProfile::factory()->create();
+        $this->umkm = Umkm::factory()->create();
     }
 
     /**
@@ -33,7 +33,7 @@ class CatalogControllerTest extends TestCase
     public function test_catalog_index_displays_available_catalogs()
     {
         Catalog::factory(5)
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create(['is_available' => true, 'stock' => 10]);
 
         $response = $this->get(route('catalogs.index'));
@@ -50,11 +50,11 @@ class CatalogControllerTest extends TestCase
     public function test_catalog_index_does_not_display_out_of_stock()
     {
         Catalog::factory(3)
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create(['is_available' => true, 'stock' => 10]);
 
         Catalog::factory(2)
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create(['is_available' => true, 'stock' => 0]);
 
         $response = $this->get(route('catalogs.index'));
@@ -70,7 +70,7 @@ class CatalogControllerTest extends TestCase
     public function test_search_catalogs_by_name()
     {
         Catalog::factory()
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create([
                 'name' => 'Kopi Premium Arabika',
                 'is_available' => true,
@@ -78,7 +78,7 @@ class CatalogControllerTest extends TestCase
             ]);
 
         Catalog::factory()
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create([
                 'name' => 'Teh Hijau Organik',
                 'is_available' => true,
@@ -98,18 +98,18 @@ class CatalogControllerTest extends TestCase
      */
     public function test_filter_catalogs_by_bumnag()
     {
-        $bumnag1 = BumnagProfile::factory()->create();
-        $bumnag2 = BumnagProfile::factory()->create();
+        $umkm1 = Umkm::factory()->create();
+        $umkm2 = Umkm::factory()->create();
 
         Catalog::factory(3)
-            ->for($bumnag1)
+            ->for($umkm1)
             ->create(['is_available' => true, 'stock' => 10]);
 
         Catalog::factory(2)
-            ->for($bumnag2)
+            ->for($umkm2)
             ->create(['is_available' => true, 'stock' => 10]);
 
-        $response = $this->get(route('catalogs.index', ['bumnag' => $bumnag1->id]));
+        $response = $this->get(route('catalogs.index', ['bumnag' => $umkm1->id]));
 
         $catalogs = $response->viewData('catalogs');
         $this->assertEquals(3, $catalogs->count());
@@ -122,7 +122,7 @@ class CatalogControllerTest extends TestCase
     public function test_filter_catalogs_by_category()
     {
         Catalog::factory(3)
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create([
                 'category' => 'kuliner',
                 'is_available' => true,
@@ -130,7 +130,7 @@ class CatalogControllerTest extends TestCase
             ]);
 
         Catalog::factory(2)
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create([
                 'category' => 'kerajinan',
                 'is_available' => true,
@@ -150,11 +150,11 @@ class CatalogControllerTest extends TestCase
     public function test_sort_catalogs_by_price()
     {
         Catalog::factory()
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create(['name' => 'Mahal', 'price' => 500000, 'is_available' => true, 'stock' => 10]);
 
         Catalog::factory()
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create(['name' => 'Murah', 'price' => 50000, 'is_available' => true, 'stock' => 10]);
 
         $response = $this->get(route('catalogs.index', ['sort' => 'price_asc']));
@@ -170,7 +170,7 @@ class CatalogControllerTest extends TestCase
     public function test_catalog_detail_page_displays()
     {
         $catalog = Catalog::factory()
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create(['is_available' => true, 'stock' => 10]);
 
         $response = $this->get(route('catalogs.show', $catalog->slug));
@@ -187,7 +187,7 @@ class CatalogControllerTest extends TestCase
     public function test_cannot_view_out_of_stock_catalog_detail()
     {
         $catalog = Catalog::factory()
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create(['is_available' => true, 'stock' => 0]);
 
         $response = $this->get(route('catalogs.show', $catalog->slug));
@@ -203,12 +203,12 @@ class CatalogControllerTest extends TestCase
     public function test_related_products_displayed_on_detail_page()
     {
         $mainCatalog = Catalog::factory()
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create(['is_available' => true, 'stock' => 10]);
 
         // Related products from same BUMNag
         Catalog::factory(4)
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create(['is_available' => true, 'stock' => 10]);
 
         $response = $this->get(route('catalogs.show', $mainCatalog->slug));
@@ -224,7 +224,7 @@ class CatalogControllerTest extends TestCase
     public function test_catalog_reviews_displayed_on_detail_page()
     {
         $catalog = Catalog::factory()
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create();
 
         $response = $this->get(route('catalogs.show', $catalog->slug));
@@ -239,7 +239,7 @@ class CatalogControllerTest extends TestCase
     public function test_catalog_rating_stats_displayed()
     {
         $catalog = Catalog::factory()
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create();
 
         $response = $this->get(route('catalogs.show', $catalog->slug));
@@ -254,7 +254,7 @@ class CatalogControllerTest extends TestCase
     public function test_catalog_view_count_incremented_on_detail_view()
     {
         $catalog = Catalog::factory()
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create(['view_count' => 5]);
 
         $initialCount = $catalog->view_count;
@@ -273,7 +273,7 @@ class CatalogControllerTest extends TestCase
     public function test_catalogs_list_is_paginated()
     {
         Catalog::factory(20)
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create(['is_available' => true, 'stock' => 10]);
 
         $response = $this->get(route('catalogs.index'));
@@ -289,7 +289,7 @@ class CatalogControllerTest extends TestCase
     public function test_featured_catalogs_displayed_separately()
     {
         Catalog::factory(3)
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create([
                 'is_featured' => true,
                 'is_available' => true,
@@ -308,7 +308,7 @@ class CatalogControllerTest extends TestCase
     public function test_empty_search_results_displays_no_catalogs()
     {
         Catalog::factory()
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create(['is_available' => true, 'stock' => 10]);
 
         $response = $this->get(route('catalogs.index', ['search' => 'NonExistent']));
@@ -324,7 +324,7 @@ class CatalogControllerTest extends TestCase
     public function test_search_and_category_filter_combined()
     {
         Catalog::factory()
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create([
                 'name' => 'Kopi Premium',
                 'category' => 'kuliner',
@@ -333,7 +333,7 @@ class CatalogControllerTest extends TestCase
             ]);
 
         Catalog::factory()
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create([
                 'name' => 'Kerajinan Tangan',
                 'category' => 'kerajinan',
@@ -357,7 +357,7 @@ class CatalogControllerTest extends TestCase
     public function test_catalog_with_null_price_displays_contact_us()
     {
         $catalog = Catalog::factory()
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create([
                 'price' => null,
                 'is_available' => true,
@@ -371,19 +371,19 @@ class CatalogControllerTest extends TestCase
     }
 
     /**
-     * Test: BUMNag profile displayed on catalog detail
-     * Path: CatalogController::show - BUMNag info
+     * Test: UMKM displayed on catalog detail
+     * Path: CatalogController::show - UMKM info
      */
-    public function test_bumnag_profile_displayed_on_catalog_detail()
+    public function test_umkm_displayed_on_catalog_detail()
     {
         $catalog = Catalog::factory()
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create();
 
         $response = $this->get(route('catalogs.show', $catalog->slug));
 
         $displayedCatalog = $response->viewData('catalog');
-        $this->assertEquals($this->bumnagProfile->id, $displayedCatalog->bumnag_profile_id);
+        $this->assertEquals($this->umkm->id, $displayedCatalog->umkm_id);
     }
 
     /**
@@ -395,7 +395,7 @@ class CatalogControllerTest extends TestCase
         $images = ['image1.jpg', 'image2.jpg', 'image3.jpg'];
 
         $catalog = Catalog::factory()
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create([
                 'images' => $images,
                 'is_available' => true,
@@ -420,7 +420,7 @@ class CatalogControllerTest extends TestCase
         ];
 
         $catalog = Catalog::factory()
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create([
                 'specifications' => $specs,
                 'is_available' => true,

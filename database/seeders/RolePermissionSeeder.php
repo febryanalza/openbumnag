@@ -18,7 +18,7 @@ class RolePermissionSeeder extends Seeder
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
         // ==================== PERMISSIONS ====================
-        
+
         // News Permissions
         $newsPermissions = [
             'news.view-any',
@@ -70,11 +70,13 @@ class RolePermissionSeeder extends Seeder
             'category.delete',
         ];
 
-        // Bumnag Profile Permissions
-        $profilePermissions = [
-            'profile.view-any',
-            'profile.view',
-            'profile.update',
+        // UMKM Permissions (menggantikan profile permissions)
+        $umkmPermissions = [
+            'umkm.view-any',
+            'umkm.view',
+            'umkm.create',
+            'umkm.update',
+            'umkm.delete',
         ];
 
         // Team Member Permissions
@@ -145,7 +147,7 @@ class RolePermissionSeeder extends Seeder
             $reportPermissions,
             $galleryPermissions,
             $categoryPermissions,
-            $profilePermissions,
+            $umkmPermissions,
             $teamPermissions,
             $contactPermissions,
             $settingPermissions,
@@ -174,7 +176,7 @@ class RolePermissionSeeder extends Seeder
             $reportPermissions,
             $galleryPermissions,
             $categoryPermissions,
-            $profilePermissions,
+            $umkmPermissions,
             $teamPermissions,
             $contactPermissions,
             $settingPermissions,
@@ -184,7 +186,40 @@ class RolePermissionSeeder extends Seeder
         );
         $admin->syncPermissions($adminPermissions);
 
-        // 3. Content Manager - Manage News, Promotions, Reports, Catalogs
+        // 3. Manager - Mengelola UMKM miliknya sendiri (katalog, galeri, order)
+        $manager = Role::firstOrCreate(['name' => 'manager']);
+        $managerPermissions = [
+            // UMKM — hanya lihat & update (filter dilakukan di controller)
+            'umkm.view',
+            'umkm.update',
+
+            // Catalog — full CRUD untuk UMKM-nya
+            'catalog.view-any',
+            'catalog.view',
+            'catalog.create',
+            'catalog.update',
+            'catalog.delete',
+
+            // Gallery — kelola galeri UMKM-nya
+            'gallery.view-any',
+            'gallery.view',
+            'gallery.create',
+            'gallery.update',
+            'gallery.delete',
+
+            // Order — lihat & update status order UMKM-nya
+            'order.view-any',
+            'order.view',
+            'order.update-status',
+            'order.export',
+
+            // Category — read only
+            'category.view-any',
+            'category.view',
+        ];
+        $manager->syncPermissions($managerPermissions);
+
+        // 4. Content Manager - Manage News, Promotions, Reports, Catalogs
         $contentManager = Role::firstOrCreate(['name' => 'content_manager']);
         $contentManagerPermissions = array_merge(
             $newsPermissions,
@@ -198,7 +233,7 @@ class RolePermissionSeeder extends Seeder
         );
         $contentManager->syncPermissions($contentManagerPermissions);
 
-        // 4. Editor - Create & Edit News, Promotions, Reports, Catalogs (no delete/publish)
+        // 5. Editor - Create & Edit News, Promotions, Reports, Catalogs (no delete/publish)
         $editor = Role::firstOrCreate(['name' => 'editor']);
         $editorPermissions = [
             // News
@@ -206,37 +241,37 @@ class RolePermissionSeeder extends Seeder
             'news.view',
             'news.create',
             'news.update',
-            
+
             // Promotion
             'promotion.view-any',
             'promotion.view',
             'promotion.create',
             'promotion.update',
-            
+
             // Report
             'report.view-any',
             'report.view',
             'report.create',
             'report.update',
-            
+
             // Catalog
             'catalog.view-any',
             'catalog.view',
             'catalog.create',
             'catalog.update',
-            
+
             // Gallery (limited)
             'gallery.view-any',
             'gallery.view',
             'gallery.create',
-            
+
             // Category (read only)
             'category.view-any',
             'category.view',
         ];
         $editor->syncPermissions($editorPermissions);
 
-        // 5. Viewer - Read Only Access
+        // 6. Viewer - Read Only Access
         $viewer = Role::firstOrCreate(['name' => 'viewer']);
         $viewerPermissions = [
             'news.view-any',
@@ -249,8 +284,8 @@ class RolePermissionSeeder extends Seeder
             'gallery.view',
             'category.view-any',
             'category.view',
-            'profile.view-any',
-            'profile.view',
+            'umkm.view-any',
+            'umkm.view',
             'team.view-any',
             'team.view',
             'contact.view-any',
@@ -263,10 +298,11 @@ class RolePermissionSeeder extends Seeder
         $this->command->info('Roles and Permissions created successfully!');
         $this->command->info('');
         $this->command->info('Available Roles:');
-        $this->command->info('1. super_admin - Full access to everything');
-        $this->command->info('2. admin - Manage all content and settings (no user management)');
-        $this->command->info('3. content_manager - Manage News, Promotions, Reports, Catalogs with publish rights');
-        $this->command->info('4. editor - Create and edit News, Promotions, Reports, Catalogs (no delete/publish)');
-        $this->command->info('5. viewer - Read-only access to all content');
+        $this->command->info('1. super_admin     - Full access to everything');
+        $this->command->info('2. admin           - Manage all content and settings (no user/database management)');
+        $this->command->info('3. manager         - Manage own UMKM: catalogs, galleries, orders');
+        $this->command->info('4. content_manager - Manage News, Promotions, Reports, Catalogs with publish rights');
+        $this->command->info('5. editor          - Create and edit News, Promotions, Reports, Catalogs (no delete/publish)');
+        $this->command->info('6. viewer          - Read-only access to all content');
     }
 }

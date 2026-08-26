@@ -119,7 +119,7 @@
         </div>
         
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
-            @foreach($bumnagProfiles as $profile)
+            @foreach($umkms as $profile)
             <div class="group bg-white rounded-xl sm:rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden hover:-translate-y-2">
                 @if($profile->banner)
                 <div class="h-40 sm:h-48 lg:h-56 overflow-hidden">
@@ -157,7 +157,7 @@
                         {{ Str::limit(strip_tags($profile->about), 150) }}
                     </p>
                     @endif
-                    <a href="{{ route('bumnag.show', $profile->slug) }}" 
+                    <a href="{{ route('umkm.show', $profile->slug) }}" 
                        class="inline-flex items-center text-primary font-semibold hover:text-primary-600 transition-colors duration-200 text-sm sm:text-base">
                         Selengkapnya
                         <svg class="w-4 h-4 sm:w-5 sm:h-5 ml-2 group-hover:translate-x-1 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -552,7 +552,7 @@
                 <div class="p-4 sm:p-6">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-2 sm:mb-3">
                         <span class="inline-block px-2 sm:px-3 py-1 bg-primary/10 text-primary text-xs font-semibold rounded-full truncate max-w-[140px] sm:max-w-none">
-                            {{ $catalog->bumnagProfile->name }}
+                            {{ $catalog->umkm->name }}
                         </span>
                         @if($catalog->category)
                         <span class="text-xs text-gray-500">

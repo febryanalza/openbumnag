@@ -1,33 +1,60 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Tambah BUMNag')
-@section('header', 'Tambah Profil BUMNag')
+@section('title', 'Tambah UMKM')
+@section('header', 'Tambah UMKM Baru')
 
 @section('content')
 <div class="max-w-4xl mx-auto">
     <div class="mb-6">
-        <a href="{{ route('admin.bumnag-profiles.index') }}" class="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors">
+        <a href="{{ route('admin.umkms.index') }}" class="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
             </svg>
-            Kembali
+            Kembali ke Daftar UMKM
         </a>
     </div>
 
-    <form action="{{ route('admin.bumnag-profiles.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+    <form action="{{ route('admin.umkms.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
         @csrf
+
+        {{-- Manager UMKM --}}
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-indigo-50 to-purple-50">
+                <h3 class="text-lg font-semibold text-gray-900">Manager UMKM</h3>
+                <p class="text-sm text-gray-500">Tentukan user yang akan mengelola UMKM ini (opsional)</p>
+            </div>
+            <div class="p-6">
+                <div>
+                    <label for="manager_id" class="block text-sm font-medium text-gray-700 mb-1">Pilih Manager</label>
+                    <select name="manager_id" id="manager_id" class="block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-amber-500 focus:border-amber-500">
+                        <option value="">-- Tidak ada manager --</option>
+                        @foreach($availableManagers as $user)
+                            <option value="{{ $user->id }}" {{ old('manager_id') == $user->id ? 'selected' : '' }}>
+                                {{ $user->name }} ({{ $user->email }})
+                            </option>
+                        @endforeach
+                    </select>
+                    <p class="mt-1 text-xs text-gray-500">
+                        💡 Manager yang dipilih akan otomatis mendapatkan role <strong>manager</strong> dan dapat mengelola katalog, galeri, dan order UMKM ini.
+                    </p>
+                    @error('manager_id')
+                        <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                    @enderror
+                </div>
+            </div>
+        </div>
 
         {{-- Informasi Dasar --}}
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
             <div class="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-amber-50 to-orange-50">
                 <h3 class="text-lg font-semibold text-gray-900">Informasi Dasar</h3>
-                <p class="text-sm text-gray-500">Informasi utama tentang BUMNag</p>
+                <p class="text-sm text-gray-500">Informasi utama tentang UMKM</p>
             </div>
             <div class="p-6 space-y-4">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Nama BUMNag <span class="text-red-500">*</span></label>
-                        <input type="text" name="name" id="name" value="{{ old('name') }}" required class="block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-amber-500 focus:border-amber-500 @error('name') border-red-500 @enderror" placeholder="Contoh: BUMNag Saiyo Sakato">
+                        <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Nama UMKM <span class="text-red-500">*</span></label>
+                        <input type="text" name="name" id="name" value="{{ old('name') }}" required class="block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-amber-500 focus:border-amber-500 @error('name') border-red-500 @enderror" placeholder="Contoh: UMKM Batik Nagari">
                         @error('name')
                             <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
                         @enderror
@@ -43,28 +70,28 @@
 
                 <div>
                     <label for="tagline" class="block text-sm font-medium text-gray-700 mb-1">Tagline</label>
-                    <input type="text" name="tagline" id="tagline" value="{{ old('tagline') }}" class="block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-amber-500 focus:border-amber-500" placeholder="Slogan atau tagline BUMNag">
+                    <input type="text" name="tagline" id="tagline" value="{{ old('tagline') }}" class="block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-amber-500 focus:border-amber-500" placeholder="Slogan atau tagline UMKM">
                 </div>
 
                 <div>
-                    <label for="about" class="block text-sm font-medium text-gray-700 mb-1">Tentang BUMNag</label>
-                    <textarea name="about" id="about" rows="4" class="block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-amber-500 focus:border-amber-500" placeholder="Deskripsi lengkap tentang BUMNag">{{ old('about') }}</textarea>
+                    <label for="about" class="block text-sm font-medium text-gray-700 mb-1">Tentang UMKM</label>
+                    <textarea name="about" id="about" rows="4" class="block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-amber-500 focus:border-amber-500" placeholder="Deskripsi lengkap tentang UMKM">{{ old('about') }}</textarea>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label for="vision" class="block text-sm font-medium text-gray-700 mb-1">Visi</label>
-                        <textarea name="vision" id="vision" rows="3" class="block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-amber-500 focus:border-amber-500" placeholder="Visi BUMNag">{{ old('vision') }}</textarea>
+                        <textarea name="vision" id="vision" rows="3" class="block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-amber-500 focus:border-amber-500" placeholder="Visi UMKM">{{ old('vision') }}</textarea>
                     </div>
                     <div>
                         <label for="mission" class="block text-sm font-medium text-gray-700 mb-1">Misi</label>
-                        <textarea name="mission" id="mission" rows="3" class="block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-amber-500 focus:border-amber-500" placeholder="Misi BUMNag">{{ old('mission') }}</textarea>
+                        <textarea name="mission" id="mission" rows="3" class="block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-amber-500 focus:border-amber-500" placeholder="Misi UMKM">{{ old('mission') }}</textarea>
                     </div>
                 </div>
 
                 <div>
                     <label for="history" class="block text-sm font-medium text-gray-700 mb-1">Sejarah</label>
-                    <textarea name="history" id="history" rows="3" class="block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-amber-500 focus:border-amber-500" placeholder="Sejarah singkat BUMNag">{{ old('history') }}</textarea>
+                    <textarea name="history" id="history" rows="3" class="block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-amber-500 focus:border-amber-500" placeholder="Sejarah singkat UMKM">{{ old('history') }}</textarea>
                 </div>
             </div>
         </div>
@@ -73,7 +100,7 @@
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
             <div class="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50">
                 <h3 class="text-lg font-semibold text-gray-900">Media</h3>
-                <p class="text-sm text-gray-500">Logo dan banner BUMNag</p>
+                <p class="text-sm text-gray-500">Logo dan banner UMKM</p>
             </div>
             <div class="p-6 space-y-4">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -95,7 +122,7 @@
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
             <div class="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-green-50 to-emerald-50">
                 <h3 class="text-lg font-semibold text-gray-900">Informasi Legalitas</h3>
-                <p class="text-sm text-gray-500">Data legalitas dan pendirian BUMNag</p>
+                <p class="text-sm text-gray-500">Data legalitas dan pendirian UMKM</p>
             </div>
             <div class="p-6 space-y-4">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -123,7 +150,7 @@
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
             <div class="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-purple-50 to-pink-50">
                 <h3 class="text-lg font-semibold text-gray-900">Kontak & Alamat</h3>
-                <p class="text-sm text-gray-500">Informasi kontak BUMNag</p>
+                <p class="text-sm text-gray-500">Informasi kontak UMKM</p>
             </div>
             <div class="p-6 space-y-4">
                 <div>
@@ -171,7 +198,7 @@
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
             <div class="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-cyan-50 to-blue-50">
                 <h3 class="text-lg font-semibold text-gray-900">Media Sosial</h3>
-                <p class="text-sm text-gray-500">Akun media sosial BUMNag</p>
+                <p class="text-sm text-gray-500">Akun media sosial UMKM</p>
             </div>
             <div class="p-6">
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -212,18 +239,18 @@
                 <label class="flex items-center gap-3 cursor-pointer">
                     <input type="hidden" name="is_active" value="0">
                     <input type="checkbox" name="is_active" value="1" {{ old('is_active', true) ? 'checked' : '' }} class="w-5 h-5 rounded border-gray-300 text-amber-500 focus:ring-amber-500">
-                    <span class="text-sm text-gray-700">Aktifkan profil BUMNag ini</span>
+                    <span class="text-sm text-gray-700">Aktifkan UMKM ini</span>
                 </label>
             </div>
         </div>
 
         {{-- Submit --}}
         <div class="flex items-center justify-end gap-3">
-            <a href="{{ route('admin.bumnag-profiles.index') }}" class="px-6 py-2.5 border border-gray-300 text-gray-700 font-medium text-sm rounded-lg hover:bg-gray-50 transition-colors">
+            <a href="{{ route('admin.umkms.index') }}" class="px-6 py-2.5 border border-gray-300 text-gray-700 font-medium text-sm rounded-lg hover:bg-gray-50 transition-colors">
                 Batal
             </a>
             <button type="submit" class="px-6 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-medium text-sm rounded-lg transition-colors">
-                Simpan BUMNag
+                Simpan UMKM
             </button>
         </div>
     </form>

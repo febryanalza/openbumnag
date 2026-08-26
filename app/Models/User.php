@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -96,5 +97,14 @@ class User extends Authenticatable
     {
         return $this->isSuperAdmin()
             || $this->hasAnyPermission(['manage_news', 'manage_catalogs', 'manage_galleries']);
+    }
+
+    /**
+     * Get the UMKM that this user manages.
+     * (hanya berlaku jika user memiliki role 'manager')
+     */
+    public function umkm(): HasOne
+    {
+        return $this->hasOne(Umkm::class, 'manager_id');
     }
 }

@@ -3,7 +3,7 @@
 namespace Tests\Unit\Models;
 
 use App\Models\Catalog;
-use App\Models\BumnagProfile;
+use App\Models\Umkm;
 use Tests\TestCase;
 
 /**
@@ -13,12 +13,12 @@ use Tests\TestCase;
 class CatalogTest extends TestCase
 {
     protected $catalog;
-    protected $bumnagProfile;
+    protected $umkm;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->bumnagProfile = BumnagProfile::factory()->create();
+        $this->umkm = Umkm::factory()->create();
     }
 
     /**
@@ -28,7 +28,7 @@ class CatalogTest extends TestCase
     public function test_catalog_can_be_created_with_valid_attributes()
     {
         $data = [
-            'bumnag_profile_id' => $this->bumnagProfile->id,
+            'umkm_id' => $this->umkm->id,
             'name' => 'Produk Kopi Premium',
             'description' => 'Kopi pilihan dari Minangkabau',
             'price' => 150000.00,
@@ -59,7 +59,7 @@ class CatalogTest extends TestCase
     public function test_catalog_slug_is_generated_automatically_from_name()
     {
         $catalog = Catalog::create([
-            'bumnag_profile_id' => $this->bumnagProfile->id,
+            'umkm_id' => $this->umkm->id,
             'name' => 'Produk dengan Spasi dan Karakter Khusus!',
             'price' => 100000,
             'unit' => 'pcs',
@@ -77,7 +77,7 @@ class CatalogTest extends TestCase
     public function test_catalog_slug_is_unique_when_duplicate()
     {
         $catalog1 = Catalog::create([
-            'bumnag_profile_id' => $this->bumnagProfile->id,
+            'umkm_id' => $this->umkm->id,
             'name' => 'Produk Unik',
             'price' => 100000,
             'unit' => 'pcs',
@@ -85,7 +85,7 @@ class CatalogTest extends TestCase
         ]);
 
         $catalog2 = Catalog::create([
-            'bumnag_profile_id' => $this->bumnagProfile->id,
+            'umkm_id' => $this->umkm->id,
             'name' => 'Produk Unik',
             'price' => 100000,
             'unit' => 'pcs',
@@ -99,15 +99,15 @@ class CatalogTest extends TestCase
     }
 
     /**
-     * Test: Catalog harus memiliki BumnagProfile
+     * Test: Catalog harus memiliki UMKM
      * Path: Relationship belongsTo
      */
-    public function test_catalog_belongs_to_bumnag_profile()
+    public function test_catalog_belongs_to_umkm()
     {
-        $catalog = Catalog::factory()->for($this->bumnagProfile)->create();
+        $catalog = Catalog::factory()->for($this->umkm)->create();
         
-        $this->assertInstanceOf(BumnagProfile::class, $catalog->bumnagProfile);
-        $this->assertEquals($this->bumnagProfile->id, $catalog->bumnagProfile->id);
+        $this->assertInstanceOf(Umkm::class, $catalog->umkm);
+        $this->assertEquals($this->umkm->id, $catalog->umkm->id);
     }
 
     /**
@@ -118,17 +118,17 @@ class CatalogTest extends TestCase
     {
         // Create available catalog
         Catalog::factory()
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create(['is_available' => true, 'stock' => 10]);
 
         // Create unavailable catalog (out of stock)
         Catalog::factory()
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create(['is_available' => true, 'stock' => 0]);
 
         // Create unavailable catalog (disabled)
         Catalog::factory()
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create(['is_available' => false, 'stock' => 10]);
 
         $available = Catalog::available()->get();
@@ -145,11 +145,11 @@ class CatalogTest extends TestCase
     public function test_scope_featured_returns_only_featured_catalogs()
     {
         Catalog::factory()
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create(['is_featured' => true]);
 
         Catalog::factory()
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create(['is_featured' => false]);
 
         $featured = Catalog::featured()->get();
@@ -165,7 +165,7 @@ class CatalogTest extends TestCase
     public function test_formatted_price_returns_correct_format()
     {
         $catalog = Catalog::factory()
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create(['price' => 150000]);
 
         $this->assertEquals('Rp 150.000', $catalog->formatted_price);
@@ -178,7 +178,7 @@ class CatalogTest extends TestCase
     public function test_formatted_price_returns_contact_us_when_null()
     {
         $catalog = Catalog::factory()
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create(['price' => null]);
 
         $this->assertEquals('Hubungi Kami', $catalog->formatted_price);
@@ -191,7 +191,7 @@ class CatalogTest extends TestCase
     public function test_catalog_casts_data_types_correctly()
     {
         $catalog = Catalog::factory()
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create([
                 'price' => 150000,
                 'stock' => 50,
@@ -217,7 +217,7 @@ class CatalogTest extends TestCase
     public function test_catalog_view_count_can_be_incremented()
     {
         $catalog = Catalog::factory()
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create(['view_count' => 0]);
 
         $initialCount = $catalog->view_count;
@@ -236,7 +236,7 @@ class CatalogTest extends TestCase
     public function test_catalog_stock_cannot_be_negative()
     {
         $catalog = Catalog::factory()
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create(['stock' => 10]);
 
         // Try to set negative

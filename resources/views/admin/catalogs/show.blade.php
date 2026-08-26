@@ -78,11 +78,11 @@
                 <h1 class="text-2xl font-bold text-gray-900 mb-2">{{ $catalog->name }}</h1>
                 
                 <div class="flex items-center gap-4 mb-4">
-                    <a href="{{ route('admin.bumnag-profiles.show', $catalog->bumnagProfile) }}" class="flex items-center gap-2 text-gray-600 hover:text-amber-600 transition-colors">
-                        @if($catalog->bumnagProfile->logo)
-                            <img src="{{ Storage::url($catalog->bumnagProfile->logo) }}" alt="" class="w-6 h-6 rounded-full object-cover">
+                    <a href="{{ route('admin.umkms.show', $catalog->umkm) }}" class="flex items-center gap-2 text-gray-600 hover:text-amber-600 transition-colors">
+                        @if($catalog->umkm->logo)
+                            <img src="{{ Storage::url($catalog->umkm->logo) }}" alt="" class="w-6 h-6 rounded-full object-cover">
                         @endif
-                        <span class="text-sm">{{ $catalog->bumnagProfile->name }}</span>
+                        <span class="text-sm">{{ $catalog->umkm->name }}</span>
                     </a>
                 </div>
 

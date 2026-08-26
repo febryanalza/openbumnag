@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Models\BumnagProfile;
+use App\Models\Umkm;
 use App\Models\Catalog;
 use App\Models\Gallery;
 use App\Models\News;
@@ -172,7 +172,7 @@ class CacheService
                 'heroImages' => $heroImages,
                 'heroAutoplayDuration' => (int) ($settings['hero_autoplay_duration'] ?? 5000),
                 
-                'bumnagProfiles' => BumnagProfile::where('is_active', true)
+                'umkms' => Umkm::where('is_active', true)
                     ->orderBy('name', 'asc')
                     ->get(['id', 'name', 'slug', 'tagline', 'about', 'logo', 'banner']),
                 
@@ -193,11 +193,11 @@ class CacheService
                     ->take(6)
                     ->get(['id', 'title', 'slug', 'excerpt', 'description', 'featured_image', 'discount_percentage', 'start_date', 'end_date', 'category_id']),
                 
-                'featuredCatalogs' => Catalog::with('bumnagProfile:id,name,slug')
+                'featuredCatalogs' => Catalog::with('umkm:id,name,slug')
                     ->where('is_available', true)
                     ->where('is_featured', true)
                     ->orderBy('created_at', 'desc')
-                    ->get(['id', 'name', 'slug', 'description', 'price', 'unit', 'featured_image', 'bumnag_profile_id', 'category', 'stock', 'is_featured']),
+                    ->get(['id', 'name', 'slug', 'description', 'price', 'unit', 'featured_image', 'umkm_id', 'category', 'stock', 'is_featured']),
             ];
         });
     }

@@ -13,7 +13,7 @@ class Catalog extends Model
     use HasFactory;
 
     protected $fillable = [
-        'bumnag_profile_id',
+        'umkm_id',
         'name',
         'slug',
         'description',
@@ -31,12 +31,12 @@ class Catalog extends Model
     ];
 
     protected $casts = [
-        'price' => 'decimal:2',
-        'stock' => 'integer',
-        'is_available' => 'boolean',
-        'is_featured' => 'boolean',
-        'view_count' => 'integer',
-        'images' => 'array',
+        'price'          => 'decimal:2',
+        'stock'          => 'integer',
+        'is_available'   => 'boolean',
+        'is_featured'    => 'boolean',
+        'view_count'     => 'integer',
+        'images'         => 'array',
         'specifications' => 'array',
     ];
 
@@ -48,7 +48,7 @@ class Catalog extends Model
             if (empty($catalog->slug)) {
                 $catalog->slug = Str::slug($catalog->name);
             }
-            
+
             // Ensure unique slug
             $originalSlug = $catalog->slug;
             $count = 1;
@@ -61,7 +61,7 @@ class Catalog extends Model
         static::updating(function ($catalog) {
             if ($catalog->isDirty('name') && !$catalog->isDirty('slug')) {
                 $catalog->slug = Str::slug($catalog->name);
-                
+
                 // Ensure unique slug
                 $originalSlug = $catalog->slug;
                 $count = 1;
@@ -74,11 +74,11 @@ class Catalog extends Model
     }
 
     /**
-     * Get the BUMNag profile that owns the catalog.
+     * Get the UMKM that owns the catalog.
      */
-    public function bumnagProfile(): BelongsTo
+    public function umkm(): BelongsTo
     {
-        return $this->belongsTo(BumnagProfile::class);
+        return $this->belongsTo(Umkm::class, 'umkm_id');
     }
 
     /**

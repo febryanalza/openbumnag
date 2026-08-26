@@ -8,12 +8,13 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
+     * Update catalogs table: rename bumnag_profile_id -> umkm_id, update FK.
      */
     public function up(): void
     {
         Schema::create('catalogs', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('bumnag_profile_id')->constrained('bumnag_profiles')->cascadeOnDelete();
+            $table->foreignId('umkm_id')->constrained('umkms')->cascadeOnDelete();
             $table->string('name'); // Nama produk
             $table->string('slug')->unique();
             $table->text('description')->nullable();
@@ -29,8 +30,8 @@ return new class extends Migration
             $table->integer('view_count')->default(0);
             $table->json('specifications')->nullable(); // Spesifikasi produk
             $table->timestamps();
-            
-            $table->index(['bumnag_profile_id', 'is_available']);
+
+            $table->index(['umkm_id', 'is_available']);
             $table->index('is_featured');
         });
     }

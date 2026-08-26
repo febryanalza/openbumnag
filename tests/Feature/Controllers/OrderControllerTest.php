@@ -3,7 +3,7 @@
 namespace Tests\Feature\Controllers;
 
 use App\Models\Catalog;
-use App\Models\BumnagProfile;
+use App\Models\Umkm;
 use App\Models\Order;
 use App\Models\OrderItem;
 use Tests\TestCase;
@@ -17,15 +17,15 @@ class OrderControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected $bumnagProfile;
+    protected $umkm;
     protected $catalog;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->bumnagProfile = BumnagProfile::factory()->create();
+        $this->umkm = Umkm::factory()->create();
         $this->catalog = Catalog::factory()
-            ->for($this->bumnagProfile)
+            ->for($this->umkm)
             ->create([
                 'name' => 'Produk Test',
                 'price' => 150000,

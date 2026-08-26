@@ -94,10 +94,10 @@
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari produk..." class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-amber-500 focus:border-amber-500">
                 </div>
                 
-                <select name="bumnag_profile_id" class="block w-full sm:w-48 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-amber-500 focus:border-amber-500">
-                    <option value="">Semua BUMNag</option>
-                    @foreach($bumnagProfiles as $id => $name)
-                        <option value="{{ $id }}" {{ request('bumnag_profile_id') == $id ? 'selected' : '' }}>{{ $name }}</option>
+                <select name="umkm_id" class="block w-full sm:w-48 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-amber-500 focus:border-amber-500">
+                    <option value="">Semua UMKM</option>
+                    @foreach($umkms as $id => $name)
+                        <option value="{{ $id }}" {{ request('umkm_id') == $id ? 'selected' : '' }}>{{ $name }}</option>
                     @endforeach
                 </select>
                 
@@ -121,7 +121,7 @@
                     Filter
                 </button>
 
-                @if(request()->hasAny(['search', 'bumnag_profile_id', 'category', 'availability']))
+                @if(request()->hasAny(['search', 'umkm_id', 'category', 'availability']))
                     <a href="{{ route('admin.catalogs.index') }}" class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium text-sm rounded-lg transition-colors">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -184,7 +184,7 @@
                                 <a href="{{ route('admin.catalogs.show', $catalog) }}" class="block">
                                     <h3 class="font-semibold text-gray-900 truncate hover:text-amber-600 transition-colors">{{ $catalog->name }}</h3>
                                 </a>
-                                <p class="text-sm text-gray-500 truncate mt-1">{{ $catalog->bumnagProfile->name ?? '-' }}</p>
+                                <p class="text-sm text-gray-500 truncate mt-1">{{ $catalog->umkm->name ?? '-' }}</p>
                                 
                                 <div class="mt-3 flex items-center justify-between">
                                     <p class="text-lg font-bold text-amber-600">{{ $catalog->formatted_price }}</p>

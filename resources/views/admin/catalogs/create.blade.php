@@ -25,14 +25,14 @@
             </div>
             <div class="p-6 space-y-4">
                 <div>
-                    <label for="bumnag_profile_id" class="block text-sm font-medium text-gray-700 mb-1">BUMNag <span class="text-red-500">*</span></label>
-                    <select name="bumnag_profile_id" id="bumnag_profile_id" required class="block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-amber-500 focus:border-amber-500 @error('bumnag_profile_id') border-red-500 @enderror">
-                        <option value="">Pilih BUMNag</option>
-                        @foreach($bumnagProfiles as $id => $name)
-                            <option value="{{ $id }}" {{ old('bumnag_profile_id') == $id ? 'selected' : '' }}>{{ $name }}</option>
+                    <label for="umkm_id" class="block text-sm font-medium text-gray-700 mb-1">UMKM <span class="text-red-500">*</span></label>
+                    <select name="umkm_id" id="umkm_id" required class="block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-amber-500 focus:border-amber-500 @error('umkm_id') border-red-500 @enderror">
+                        <option value="">Pilih UMKM</option>
+                        @foreach($umkms as $id => $name)
+                            <option value="{{ $id }}" {{ old('umkm_id') == $id ? 'selected' : '' }}>{{ $name }}</option>
                         @endforeach
                     </select>
-                    @error('bumnag_profile_id')
+                    @error('umkm_id')
                         <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
                     @enderror
                 </div>
