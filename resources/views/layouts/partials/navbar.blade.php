@@ -24,11 +24,11 @@
                     <div class="hidden md:block">
                         <h1 class="text-xl font-bold" 
                             :class="scrolled ? 'text-primary' : 'text-white'">
-                            {{ $globalSettings['site_name'] ?? 'Lubas Mandiri' }}
+                            {{ $globalSettings['site_name'] ?? 'BUMNag Batu Hampar' }}
                         </h1>
                         <p class="text-xs" 
                            :class="scrolled ? 'text-sage-600' : 'text-white/80'">
-                            {{ $globalSettings['site_tagline'] ?? 'BUMNag Nagari Lubuk Basung' }}
+                            {{ $globalSettings['site_tagline'] ?? 'BUMNag Batu Hampar' }}
                         </p>
                     </div>
                 </a>

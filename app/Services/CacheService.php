@@ -211,15 +211,15 @@ class CacheService
         
         return [
             // General
-            'site_name' => $settings['site_name'] ?? 'Lubas Mandiri',
+            'site_name' => $settings['site_name'] ?? 'Batu Hampar',
             'site_tagline' => $settings['site_tagline'] ?? 'Badan Usaha Milik Nagari',
-            'site_description' => $settings['site_description'] ?? 'BUMNag Lubas Mandiri',
-            'site_keywords' => $settings['site_keywords'] ?? 'bumnag, lubas mandiri, nagari',
-            'footer_copyright' => $settings['footer_copyright'] ?? '© 2026 Lubas Mandiri. All rights reserved.',
+            'site_description' => $settings['site_description'] ?? 'BUMNag Batu Hampar',
+            'site_keywords' => $settings['site_keywords'] ?? 'bumnag, batu hampar, nagari',
+            'footer_copyright' => $settings['footer_copyright'] ?? '© 2026 Batu Hampar. All rights reserved.',
             
             // Hero Section
             'hero_title' => $settings['hero_title'] ?? 'Selamat Datang di',
-            'hero_subtitle' => $settings['hero_subtitle'] ?? 'Lubas Mandiri',
+            'hero_subtitle' => $settings['hero_subtitle'] ?? 'Batu Hampar',
             'hero_description' => $settings['hero_description'] ?? 'Badan Usaha Milik Nagari yang berkomitmen untuk kesejahteraan masyarakat',
             'hero_cta_primary_text' => $settings['hero_cta_primary_text'] ?? 'Jelajahi Produk',
             'hero_cta_primary_link' => $settings['hero_cta_primary_link'] ?? '/katalog',
@@ -261,10 +261,10 @@ class CacheService
             
             // About Page
             'about_page_title' => $settings['about_page_title'] ?? 'Tentang Kami',
-            'about_page_subtitle' => $settings['about_page_subtitle'] ?? 'Mengenal BUMNag Lubas Mandiri',
-            'about_page_description' => $settings['about_page_description'] ?? 'BUMNag Lubas Mandiri adalah...',
+            'about_page_subtitle' => $settings['about_page_subtitle'] ?? 'Mengenal UMKM Batu Hampar',
+            'about_page_description' => $settings['about_page_description'] ?? 'UMKM Batu Hampar adalah...',
             'about_vision_title' => $settings['about_vision_title'] ?? 'Visi Kami',
-            'about_vision_content' => $settings['about_vision_content'] ?? 'Menjadi BUMNag terdepan...',
+            'about_vision_content' => $settings['about_vision_content'] ?? 'Menjadi UMKM terdepan...',
             'about_mission_title' => $settings['about_mission_title'] ?? 'Misi Kami',
             'about_mission_content' => $settings['about_mission_content'] ?? '',
             'about_values_title' => $settings['about_values_title'] ?? 'Nilai-Nilai Kami',
@@ -272,11 +272,11 @@ class CacheService
             'about_team_title' => $settings['about_team_title'] ?? 'Tim Pengembang Website',
             'about_team_description' => $settings['about_team_description'] ?? 'Website ini dikembangkan oleh...',
             'about_team_logo_1' => $settings['about_team_logo_1'] ?? '',
-            'about_team_name_1' => $settings['about_team_name_1'] ?? 'KKN UNP',
+            'about_team_name_1' => $settings['about_team_name_1'] ?? 'Pengabdian UNP',
             'about_team_logo_2' => $settings['about_team_logo_2'] ?? '',
-            'about_team_name_2' => $settings['about_team_name_2'] ?? 'BUMNag Lubas Mandiri',
+            'about_team_name_2' => $settings['about_team_name_2'] ?? 'UMKM Batu Hampar',
             'about_team_logo_3' => $settings['about_team_logo_3'] ?? '',
-            'about_team_name_3' => $settings['about_team_name_3'] ?? 'Nagari Lubuk Basung',
+            'about_team_name_3' => $settings['about_team_name_3'] ?? 'Nagari Batu Hampar',
             'about_team_logo_4' => $settings['about_team_logo_4'] ?? '',
             'about_team_name_4' => $settings['about_team_name_4'] ?? 'Kabupaten Agam',
         ];

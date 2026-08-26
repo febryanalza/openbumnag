@@ -24,7 +24,7 @@ class HomepageSettingSeeder extends Seeder
             // General Settings
             [
                 'key' => 'site_name',
-                'value' => 'Lubas Mandiri',
+                'value' => 'Batu Hampar',
                 'type' => 'text',
                 'group' => 'homepage',
                 'description' => 'Nama Website',
@@ -40,7 +40,7 @@ class HomepageSettingSeeder extends Seeder
             ],
             [
                 'key' => 'site_description',
-                'value' => 'BUMNag Lubas Mandiri - Badan Usaha Milik Nagari yang berkomitmen untuk kesejahteraan masyarakat',
+                'value' => 'BUMNag Batu Hampar - Badan Usaha Milik Nagari yang berkomitmen untuk kesejahteraan masyarakat',
                 'type' => 'textarea',
                 'group' => 'homepage',
                 'description' => 'Deskripsi Website',
@@ -48,7 +48,7 @@ class HomepageSettingSeeder extends Seeder
             ],
             [
                 'key' => 'site_keywords',
-                'value' => 'bumnag, lubas mandiri, nagari, badan usaha milik nagari',
+                'value' => 'bumnag, batu hampar, nagari, badan usaha milik nagari',
                 'type' => 'text',
                 'group' => 'homepage',
                 'description' => 'Keywords (SEO)',
@@ -56,7 +56,7 @@ class HomepageSettingSeeder extends Seeder
             ],
             [
                 'key' => 'footer_copyright',
-                'value' => '© 2026 Lubas Mandiri. All rights reserved.',
+                'value' => '© 2026 Batu Hampar. All rights reserved.',
                 'type' => 'text',
                 'group' => 'homepage',
                 'description' => 'Teks Copyright',
@@ -74,7 +74,7 @@ class HomepageSettingSeeder extends Seeder
             ],
             [
                 'key' => 'hero_subtitle',
-                'value' => 'Lubas Mandiri',
+                'value' => 'Batu Hampar',
                 'type' => 'text',
                 'group' => 'homepage',
                 'description' => 'Sub Judul Hero',
@@ -334,7 +334,7 @@ class HomepageSettingSeeder extends Seeder
             ],
             [
                 'key' => 'about_page_subtitle',
-                'value' => 'Mengenal BUMNag Lubas Mandiri',
+                'value' => 'Mengenal BUMNag Batu Hampar',
                 'type' => 'text',
                 'group' => 'homepage',
                 'description' => 'Sub Judul Halaman Tentang',
@@ -342,7 +342,7 @@ class HomepageSettingSeeder extends Seeder
             ],
             [
                 'key' => 'about_page_description',
-                'value' => 'BUMNag Lubas Mandiri adalah Badan Usaha Milik Nagari yang berkomitmen untuk meningkatkan kesejahteraan masyarakat Desa Lubas melalui berbagai unit usaha yang berkelanjutan dan berdaya saing.',
+                'value' => 'BUMNag Batu Hampar adalah Badan Usaha Milik Nagari yang berkomitmen untuk meningkatkan kesejahteraan masyarakat Nagari Batu Hampar melalui berbagai unit usaha yang berkelanjutan dan berdaya saing.',
                 'type' => 'textarea',
                 'group' => 'homepage',
                 'description' => 'Deskripsi Utama Halaman Tentang',
@@ -406,7 +406,7 @@ class HomepageSettingSeeder extends Seeder
             ],
             [
                 'key' => 'about_team_description',
-                'value' => 'Website ini dikembangkan melalui kolaborasi antara KKN UNP, BUMNag Lubas Mandiri, Pemerintah Nagari Lubuk Basung, dan Pemerintah Kabupaten Agam dalam upaya digitalisasi dan transparansi pengelolaan BUMNag.',
+                'value' => 'Website ini dikembangkan melalui kolaborasi antara Tim Pengabdian UNP, BUMNag Batu Hampar, Pemerintah Nagari Batu Hampar, dan Pemerintah Kabupaten Agam dalam upaya digitalisasi dan transparansi pengelolaan BUMNag.',
                 'type' => 'textarea',
                 'group' => 'homepage',
                 'description' => 'Deskripsi Tim Pengembang',
@@ -433,12 +433,12 @@ class HomepageSettingSeeder extends Seeder
                 'value' => '',
                 'type' => 'image',
                 'group' => 'homepage',
-                'description' => 'Logo BUMNag Lubas',
+                'description' => 'Logo BUMNag Batu Hampar',
                 'order' => 83,
             ],
             [
                 'key' => 'about_team_name_2',
-                'value' => 'BUMNag Lubas Mandiri',
+                'value' => 'BUMNag Batu Hampar',
                 'type' => 'text',
                 'group' => 'homepage',
                 'description' => 'Nama Tim 2',
@@ -449,12 +449,12 @@ class HomepageSettingSeeder extends Seeder
                 'value' => '',
                 'type' => 'image',
                 'group' => 'homepage',
-                'description' => 'Logo Nagari Lubuk Basung',
+                'description' => 'Logo Nagari Batu Hampar',
                 'order' => 85,
             ],
             [
                 'key' => 'about_team_name_3',
-                'value' => 'Nagari Lubuk Basung',
+                'value' => 'Nagari Batu Hampar',
                 'type' => 'text',
                 'group' => 'homepage',
                 'description' => 'Nama Tim 3',

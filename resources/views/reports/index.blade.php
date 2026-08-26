@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Laporan & Transparansi')
-@section('description', 'Laporan keuangan dan kegiatan BUMNag Lubas Mandiri')
+@section('description', 'Laporan keuangan dan kegiatan BUMNag Batu Hampar')
 
 @section('content')
 <!-- Page Header -->
@@ -13,7 +13,7 @@
                 Laporan & Transparansi
             </h1>
             <p class="text-base sm:text-lg md:text-xl text-white/90 max-w-2xl mx-auto px-4">
-                Laporan keuangan dan kegiatan BUMNag Lubas Mandiri
+                Laporan keuangan dan kegiatan BUMNag Batu Hampar
             </p>
         </div>
     </div>

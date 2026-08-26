@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>500 - Terjadi Kesalahan Server | {{ config('app.name', 'Lubas Mandiri') }}</title>
+    <title>500 - Terjadi Kesalahan Server | {{ config('app.name', 'Batu Hampar') }}</title>
     
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>

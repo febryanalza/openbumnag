@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Berita Terkini')
-@section('description', 'Baca berita terkini dan informasi terbaru dari BUMNag Lubas Mandiri')
+@section('description', 'Baca berita terkini dan informasi terbaru dari BUMNag Batu Hampar')
 
 @section('content')
 <!-- Page Header -->
@@ -13,7 +13,7 @@
                 Berita & Informasi
             </h1>
             <p class="text-base sm:text-lg md:text-xl text-white/90 max-w-2xl mx-auto px-4">
-                Ikuti perkembangan dan kegiatan terbaru dari BUMNag Lubas Mandiri
+                Ikuti perkembangan dan kegiatan terbaru dari BUMNag Batu Hampar
             </p>
         </div>
     </div>

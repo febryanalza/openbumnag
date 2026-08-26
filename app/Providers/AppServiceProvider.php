@@ -53,15 +53,15 @@ class AppServiceProvider extends ServiceProvider
             $settings = CacheService::getAllSettings();
             
             $view->with('globalSettings', [
-                'site_name' => $settings['site_name'] ?? 'Lubas Mandiri',
-                'site_tagline' => $settings['site_tagline'] ?? 'BUMNag Nagari Lubuk Basung',
-                'site_description' => $settings['site_description'] ?? 'BUMNag Lubas Mandiri',
+                'site_name' => $settings['site_name'] ?? 'Batu Hampar',
+                'site_tagline' => $settings['site_tagline'] ?? 'UMKM Nagari Batu Hampar',
+                'site_description' => $settings['site_description'] ?? 'UMKM Nagari Batu Hampar adalah... (deskripsi default)',
                 'site_logo' => $settings['site_logo'] ?? null,
                 'site_logo_white' => $settings['site_logo_white'] ?? null,
                 'site_favicon' => $settings['site_favicon'] ?? null,
-                'contact_address' => $settings['contact_address'] ?? 'Desa Lubas, Kecamatan Lubuk Alung',
+                'contact_address' => $settings['contact_address'] ?? 'Nagari Batu Hampar, Kecamatan Batu Hampar, Kabupaten Pesisir Selatan, Sumatera Barat, Indonesia',
                 'contact_phone' => $settings['contact_phone'] ?? '+62 812-3456-7890',
-                'contact_email' => $settings['contact_email'] ?? 'info@lubasmandiri.id',
+                'contact_email' => $settings['contact_email'] ?? 'info@batuhampar.id',
                 'contact_whatsapp' => $settings['contact_whatsapp'] ?? '6281234567890',
                 'social_facebook' => $settings['social_facebook'] ?? '#',
                 'social_instagram' => $settings['social_instagram'] ?? '#',

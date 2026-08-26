@@ -1,6 +1,6 @@
 {{-- ============================================================
      AI Chatbot - Botpress Integration
-     BUMNag Lubas Mandiri - Asisten Virtual
+     BUMNag Batu Hampar - Asisten Virtual
      ============================================================ --}}
 
 {{-- Custom Chatbot Launcher Styles --}}
@@ -285,12 +285,12 @@
             </svg>
         </div>
         <div>
-            <div class="chat-intro-name">Asisten Lubas Mandiri</div>
+            <div class="chat-intro-name">Asisten Chatbot</div>
             <div class="chat-intro-status">Online sekarang</div>
         </div>
     </div>
     <p class="chat-intro-message">
-        Halo! 👋 Saya siap membantu Anda mengetahui lebih lanjut tentang produk &amp; layanan BUMNag Lubas Mandiri.
+        Halo! 👋 Saya siap membantu Anda mengetahui lebih lanjut tentang produk &amp; layanan BUMNag Batu Hampar.
     </p>
     <div class="chat-intro-cta" id="chat-intro-start-btn">
         Mulai percakapan
@@ -302,7 +302,7 @@
 
 {{-- ── Custom Launcher Button ── --}}
 <div id="bumnag-chat-launcher" role="button" tabindex="0" aria-label="Buka asisten virtual AI"
-     title="Chat dengan Asisten Virtual Lubas Mandiri">
+     title="Chat dengan Asisten Virtual Chatbot BUMNag Batu Hampar">
     <span class="chat-launcher-label">Tanya AI Asisten</span>
     <div class="chat-launcher-bubble" id="chat-launcher-bubble">
         {{-- Chat Icon (default) --}}
@@ -354,8 +354,8 @@
             botId: BOT_ID,
             clientId: CLIENT_ID,
             configuration: {
-                botName: 'Asisten Lubas Mandiri',
-                botDescription: 'Asisten virtual BUMNag Lubas Mandiri',
+                botName: 'Asisten Chatbot',
+                botDescription: 'Asisten virtual BUMNag Batu Hampar',
                 variant: 'soft',
                 themeMode: 'light',
                 fontFamily: 'inter',

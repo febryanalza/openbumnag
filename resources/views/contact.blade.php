@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Kontak Kami - BUMNag Lubuk Basung')
+@section('title', 'Kontak Kami - UMKM Batu Hampar')
 
 @section('content')
 <!-- Hero Section -->

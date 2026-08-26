@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Galeri Foto & Video')
-@section('description', 'Galeri foto dan video kegiatan BUMNag Lubas Mandiri')
+@section('description', 'Galeri foto dan video kegiatan BUMNag Batu Hampar')
 
 @section('content')
 <div x-data="galleryModal()">
@@ -14,7 +14,7 @@
                     Galeri Kami
                 </h1>
                 <p class="text-base sm:text-lg md:text-xl text-white/90 max-w-2xl mx-auto px-4">
-                    Dokumentasi kegiatan dan momen berharga BUMNag Lubas Mandiri
+                    Dokumentasi kegiatan dan momen berharga BUMNag Batu Hampar. Jelajahi koleksi foto dan video kami yang menampilkan berbagai kegiatan, proyek, dan pencapaian kami.
                 </p>
             </div>
         </div>
@@ -146,7 +146,7 @@
                                 </svg>
                             </div>
                             <div class="ml-2 sm:ml-3 min-w-0">
-                                <p class="font-semibold text-gray-900 text-sm sm:text-base truncate" x-text="currentGallery?.photographer || 'BUMNag Lubas Mandiri'"></p>
+                                <p class="font-semibold text-gray-900 text-sm sm:text-base truncate" x-text="currentGallery?.photographer || 'BUMNag Batu Hampar'"></p>
                                 <p class="text-xs text-gray-500 truncate" x-text="currentGallery?.location"></p>
                             </div>
                         </div>

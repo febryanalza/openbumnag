@@ -19,7 +19,7 @@ class SettingSeeder extends Seeder
             // Contact Information
             [
                 'key' => 'contact_address',
-                'value' => 'Desa Lubas, Kecamatan Lubuk Alung, Kabupaten Padang Pariaman',
+                'value' => 'Nagari Batu Hampar, Kecamatan Batu Hampar, Kabupaten Pesisir Selatan, Sumatera Barat, Indonesia',
                 'type' => 'textarea',
                 'group' => 'contact',
                 'description' => 'Alamat lengkap',
@@ -35,7 +35,7 @@ class SettingSeeder extends Seeder
             ],
             [
                 'key' => 'contact_email',
-                'value' => 'info@lubasmandiri.id',
+                'value' => 'info@batuhampar.id',
                 'type' => 'text',
                 'group' => 'contact',
                 'description' => 'Email',
@@ -53,7 +53,7 @@ class SettingSeeder extends Seeder
             // Social Media
             [
                 'key' => 'social_facebook',
-                'value' => 'https://facebook.com/lubasmandiri',
+                'value' => 'https://facebook.com/batuhampar',
                 'type' => 'text',
                 'group' => 'social',
                 'description' => 'URL Facebook',
@@ -61,7 +61,7 @@ class SettingSeeder extends Seeder
             ],
             [
                 'key' => 'social_instagram',
-                'value' => 'https://instagram.com/lubasmandiri',
+                'value' => 'https://instagram.com/batuhampar',
                 'type' => 'text',
                 'group' => 'social',
                 'description' => 'URL Instagram',
@@ -69,7 +69,7 @@ class SettingSeeder extends Seeder
             ],
             [
                 'key' => 'social_twitter',
-                'value' => 'https://twitter.com/lubasmandiri',
+                'value' => 'https://twitter.com/batuhampar',
                 'type' => 'text',
                 'group' => 'social',
                 'description' => 'URL Twitter/X',
@@ -77,7 +77,7 @@ class SettingSeeder extends Seeder
             ],
             [
                 'key' => 'social_youtube',
-                'value' => 'https://youtube.com/@lubasmandiri',
+                'value' => 'https://youtube.com/@batuhampar',
                 'type' => 'text',
                 'group' => 'social',
                 'description' => 'URL YouTube',

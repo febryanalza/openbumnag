@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $settings['site_name'] ?? 'Beranda')
-@section('description', $settings['site_description'] ?? 'BUMNag Lubas Mandiri')
+@section('description', $settings['site_description'] ?? 'BUMNag Batu Hampar')
 
 @section('content')
 <!-- Hero Slider Section -->
@@ -47,7 +47,7 @@
                 <h1 class="text-3xl xs:text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-4 sm:mb-6 leading-tight"
                     data-aos="fade-up">
                     {{ $settings['hero_title'] ?? 'Selamat Datang di' }}<br>
-                    <span class="text-secondary">{{ $settings['hero_subtitle'] ?? 'Lubas Mandiri' }}</span>
+                    <span class="text-secondary">{{ $settings['hero_subtitle'] ?? 'Batu Hampar' }}</span>
                 </h1>
                 <p class="text-base xs:text-lg sm:text-xl md:text-2xl text-white/90 mb-6 sm:mb-8 leading-relaxed max-w-2xl"
                    data-aos="fade-up" data-aos-delay="100">

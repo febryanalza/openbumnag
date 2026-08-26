@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>@yield('title', 'Beranda') - {{ $siteName ?? 'Lubas Mandiri' }}</title>
-    <meta name="description" content="@yield('description', 'BUMNag Lubas Mandiri - Badan Usaha Milik Nagari Desa Lubas')">
+    <title>@yield('title', 'Beranda') - {{ $siteName ?? 'BUMNag Batu Hampar' }}</title>
+    <meta name="description" content="@yield('description', 'BUMNag Batu Hampar - Badan Usaha Milik Nagari Desa Batu Hampar')">
     
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>

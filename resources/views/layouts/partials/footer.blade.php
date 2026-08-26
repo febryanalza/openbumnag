@@ -25,12 +25,12 @@
                         </div>
                     @endif
                     <div>
-                        <h3 class="text-lg font-bold">{{ $globalSettings['site_name'] ?? 'Lubas Mandiri' }}</h3>
-                        <p class="text-sm text-mint-200">{{ $globalSettings['site_tagline'] ?? 'BUMNag Desa Lubas' }}</p>
+                        <h3 class="text-lg font-bold">{{ $globalSettings['site_name'] ?? 'BUMNag Batu Hampar' }}</h3>
+                        <p class="text-sm text-mint-200">{{ $globalSettings['site_tagline'] ?? 'BUMNag Batu Hampar' }}</p>
                     </div>
                 </div>
                 <p class="text-sm text-mint-200 leading-relaxed">
-                    {{ $globalSettings['site_description'] ?? 'Badan Usaha Milik Nagari yang berkomitmen untuk meningkatkan kesejahteraan masyarakat Desa Lubas melalui berbagai unit usaha yang berkelanjutan.' }}
+                    {{ $globalSettings['site_description'] ?? 'Badan Usaha Milik Nagari yang berkomitmen untuk meningkatkan kesejahteraan masyarakat Nagari Batu Hampar melalui berbagai unit usaha yang berkelanjutan.' }}
                 </p>
             </div>
             
@@ -167,7 +167,7 @@
         <div class="border-t border-sage-700 mt-8 pt-8">
             <div class="flex flex-col md:flex-row justify-between items-center">
                 <p class="text-sm text-mint-200">
-                    &copy; {{ date('Y') }} {{ $globalSettings['site_name'] ?? 'Lubas Mandiri' }}. All rights reserved.
+                    &copy; {{ date('Y') }} {{ $globalSettings['site_name'] ?? 'BUMNag Batu Hampar' }}. All rights reserved.
                 </p>
                 <div class="flex space-x-6 mt-4 md:mt-0">
                     <a href="#" class="text-sm text-mint-200 hover:text-secondary transition-colors duration-200">
