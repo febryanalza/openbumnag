@@ -26,9 +26,7 @@ class EnsureUserCanAccessAdmin
 
         // Check if user can access admin
         if (!$user->canAccessAdmin()) {
-            Auth::logout();
-            
-            return redirect()->route('admin.login')
+            return redirect()->route('home')
                 ->with('error', 'Anda tidak memiliki akses ke panel admin.');
         }
 

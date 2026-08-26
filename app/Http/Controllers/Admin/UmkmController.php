@@ -7,6 +7,7 @@ use App\Models\Umkm;
 use App\Models\User;
 use App\Services\ImageService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
@@ -60,15 +61,113 @@ class UmkmController extends Controller
 
         $umkms = $query->withCount('catalogs')->paginate(10)->withQueryString();
 
-        // Stats
+        // Stats (hanya UMKM yang sudah diverifikasi/active atau dibuat admin)
         $stats = [
-            'total'    => Umkm::count(),
-            'active'   => Umkm::where('is_active', true)->count(),
-            'inactive' => Umkm::where('is_active', false)->count(),
+            'total'    => Umkm::whereIn('status', ['active', 'rejected'])->orWhereNull('status')->count(),
+            'active'   => Umkm::where('is_active', true)->where('status', 'active')->count(),
+            'inactive' => Umkm::where('is_active', false)->where('status', 'active')->count(),
             'trashed'  => Umkm::onlyTrashed()->count(),
+            'pending'  => Umkm::where('status', 'pending')->count(),
         ];
 
         return view('admin.umkms.index', compact('umkms', 'stats'));
+    }
+
+    /**
+     * Tampilkan daftar pendaftaran UMKM yang menunggu verifikasi.
+     */
+    public function pendingRegistrations(Request $request)
+    {
+        $query = Umkm::with(['manager', 'submittedBy'])
+            ->where('status', Umkm::STATUS_PENDING);
+
+        if ($search = $request->get('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('nagari_name', 'like', "%{$search}%");
+            });
+        }
+
+        $pendingUmkms = $query->orderBy('created_at', 'asc')->paginate(15);
+        $pendingCount = Umkm::where('status', Umkm::STATUS_PENDING)->count();
+
+        return view('admin.umkms.pending', compact('pendingUmkms', 'pendingCount'));
+    }
+
+    /**
+     * Tampilkan detail UMKM untuk ditinjau admin.
+     */
+    public function review(Umkm $umkm)
+    {
+        $umkm->load(['manager', 'submittedBy', 'catalogs']);
+        return view('admin.umkms.review', compact('umkm'));
+    }
+
+    /**
+     * Approve pendaftaran UMKM.
+     * User yang mendaftar otomatis jadi manager.
+     */
+    public function approve(Request $request, Umkm $umkm)
+    {
+        if (!$umkm->isPending()) {
+            return back()->with('error', 'UMKM ini tidak dalam status menunggu verifikasi.');
+        }
+
+        // Update UMKM: status active, aktifkan
+        $umkm->update([
+            'status'    => Umkm::STATUS_ACTIVE,
+            'is_active' => true,
+            'rejection_reason' => null,
+        ]);
+
+        // Assign role 'manager' ke user yang mendaftar
+        if ($umkm->manager_id) {
+            $manager = User::find($umkm->manager_id);
+            if ($manager) {
+                // Hapus role 'user' dan assign 'manager'
+                if (!$manager->hasRole('manager')) {
+                    $manager->assignRole('manager');
+                }
+                Log::info('UMKM approved: manager role assigned', [
+                    'umkm_id'    => $umkm->id,
+                    'manager_id' => $manager->id,
+                    'manager'    => $manager->name,
+                ]);
+            }
+        }
+
+        return redirect()->route('admin.umkms.pending')
+            ->with('success', "UMKM {$umkm->name} berhasil diverifikasi dan diaktifkan.");
+    }
+
+    /**
+     * Reject pendaftaran UMKM dengan alasan.
+     */
+    public function reject(Request $request, Umkm $umkm)
+    {
+        if (!$umkm->isPending()) {
+            return back()->with('error', 'UMKM ini tidak dalam status menunggu verifikasi.');
+        }
+
+        $validated = $request->validate([
+            'rejection_reason' => ['required', 'string', 'max:1000'],
+        ], [
+            'rejection_reason.required' => 'Alasan penolakan wajib diisi.',
+        ]);
+
+        $umkm->update([
+            'status'           => Umkm::STATUS_REJECTED,
+            'rejection_reason' => $validated['rejection_reason'],
+            'is_active'        => false,
+        ]);
+
+        Log::info('UMKM registration rejected', [
+            'umkm_id' => $umkm->id,
+            'reason'  => $validated['rejection_reason'],
+        ]);
+
+        return redirect()->route('admin.umkms.pending')
+            ->with('success', "Pendaftaran UMKM {$umkm->name} berhasil ditolak.");
     }
 
     /**

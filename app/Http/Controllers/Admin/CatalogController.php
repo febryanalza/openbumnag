@@ -51,8 +51,11 @@ class CatalogController extends Controller
     private function getUmkmQuery()
     {
         $user = Auth::user();
-        if ($user->hasRole('manager') && !$user->hasRole(['super_admin', 'admin', 'content_manager'])) {
-            return Umkm::where('manager_id', $user->id);
+        if ($user->hasRole('manager') && !$user->hasAnyRole(['super_admin', 'admin', 'content_manager'])) {
+            return Umkm::where(function ($q) use ($user) {
+                $q->where('manager_id', $user->id)
+                  ->orWhere('submitted_by', $user->id);
+            });
         }
         return Umkm::query();
     }
@@ -63,8 +66,8 @@ class CatalogController extends Controller
     private function getManagerUmkmId(): ?int
     {
         $user = Auth::user();
-        if ($user->hasRole('manager') && !$user->hasRole(['super_admin', 'admin', 'content_manager'])) {
-            return $user->umkm?->id;
+        if ($user->hasRole('manager') && !$user->hasAnyRole(['super_admin', 'admin', 'content_manager'])) {
+            return $user->managedUmkm()?->id ?? $user->umkm?->id;
         }
         return null;
     }

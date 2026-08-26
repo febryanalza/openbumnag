@@ -105,10 +105,14 @@ Route::middleware(['web', 'admin.access'])->prefix('admin')->name('admin.')->gro
     // UMKM Management (requires permission)
     Route::middleware(['check.permission:umkm.view-any'])->prefix('umkms')->name('umkms.')->group(function () {
         Route::get('/', [UmkmController::class, 'index'])->name('index');
+        Route::get('/pending', [UmkmController::class, 'pendingRegistrations'])->name('pending');
         Route::get('/create', [UmkmController::class, 'create'])->name('create');
         Route::post('/', [UmkmController::class, 'store'])->name('store');
         Route::get('/{umkm}', [UmkmController::class, 'show'])->name('show')->withTrashed();
         Route::get('/{umkm}/edit', [UmkmController::class, 'edit'])->name('edit');
+        Route::get('/{umkm}/review', [UmkmController::class, 'review'])->name('review');
+        Route::post('/{umkm}/approve', [UmkmController::class, 'approve'])->name('approve');
+        Route::post('/{umkm}/reject', [UmkmController::class, 'reject'])->name('reject');
         Route::put('/{umkm}', [UmkmController::class, 'update'])->name('update');
         Route::delete('/{umkm}', [UmkmController::class, 'destroy'])->name('destroy');
         Route::patch('/{id}/restore', [UmkmController::class, 'restore'])->name('restore');

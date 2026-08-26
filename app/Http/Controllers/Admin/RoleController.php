@@ -122,12 +122,14 @@ class RoleController extends Controller
     {
         $role->load(['permissions', 'users']);
         
-        $groupedPermissions = $role->permissions->groupBy(function ($permission) {
+        $permissions = $role->permissions->groupBy(function ($permission) {
             $parts = explode('.', $permission->name);
             return $parts[0] ?? 'other';
         });
 
-        return view('admin.roles.show', compact('role', 'groupedPermissions'))
+        $allUsers = User::orderBy('name')->get();
+
+        return view('admin.roles.show', compact('role', 'permissions', 'allUsers'))
             ->with('permissionGroups', $this->permissionGroups);
     }
 

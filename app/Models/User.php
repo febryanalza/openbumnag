@@ -69,7 +69,7 @@ class User extends Authenticatable
      */
     public function canAccessAdmin(): bool
     {
-        return $this->hasAnyRole(['super_admin', 'admin', 'editor', 'viewer'])
+        return $this->hasAnyRole(['super_admin', 'admin', 'manager', 'content_manager', 'editor', 'viewer'])
             || $this->hasAnyPermission(['access_admin', 'view_dashboard']);
     }
 
@@ -79,6 +79,14 @@ class User extends Authenticatable
     public function isSuperAdmin(): bool
     {
         return $this->hasRole('super_admin');
+    }
+
+    /**
+     * Check if user is manager
+     */
+    public function isManager(): bool
+    {
+        return $this->hasRole('manager');
     }
 
     /**
@@ -106,5 +114,15 @@ class User extends Authenticatable
     public function umkm(): HasOne
     {
         return $this->hasOne(Umkm::class, 'manager_id');
+    }
+
+    /**
+     * Get the managed UMKM model instance (either by manager_id or submitted_by).
+     */
+    public function managedUmkm(): ?Umkm
+    {
+        return Umkm::where('manager_id', $this->id)
+            ->orWhere('submitted_by', $this->id)
+            ->first();
     }
 }

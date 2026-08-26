@@ -33,12 +33,23 @@ class PromotionController extends Controller
         'package' => 'Paket',
     ];
 
+    private function isManager(): bool
+    {
+        $user = Auth::user();
+        return $user && $user->hasRole('manager') && !$user->hasAnyRole(['super_admin', 'admin', 'content_manager']);
+    }
+
     /**
      * Display a listing of the resource.
      */
     public function index(Request $request)
     {
         $query = Promotion::with(['category', 'user']);
+
+        // Scope to manager's own promotions
+        if ($this->isManager()) {
+            $query->where('user_id', Auth::id());
+        }
 
         // Filter by trashed
         if ($request->filled('trashed') && $request->trashed === 'only') {
@@ -89,15 +100,22 @@ class PromotionController extends Controller
 
         $promotions = $query->paginate(15)->withQueryString();
 
-        // Stats
+        // Stats (scoped for manager)
+        $statsQuery = Promotion::query();
+        if ($this->isManager()) {
+            $statsQuery->where('user_id', Auth::id());
+        }
+
         $stats = [
-            'total' => Promotion::count(),
-            'active' => Promotion::where('status', 'active')->count(),
-            'expired' => Promotion::where('status', 'expired')
-                ->orWhere(function($q) {
-                    $q->whereNotNull('end_date')->where('end_date', '<', now());
-                })->count(),
-            'trashed' => Promotion::onlyTrashed()->count(),
+            'total' => (clone $statsQuery)->count(),
+            'active' => (clone $statsQuery)->where('status', 'active')->count(),
+            'expired' => (clone $statsQuery)->where(function($q) {
+                $q->where('status', 'expired')
+                  ->orWhere(function($q2) {
+                      $q2->whereNotNull('end_date')->where('end_date', '<', now());
+                  });
+            })->count(),
+            'trashed' => (clone $statsQuery)->onlyTrashed()->count(),
         ];
 
         $categories = Category::where('type', 'promotion')->orWhereNull('type')->orderBy('name')->get();
@@ -198,6 +216,10 @@ class PromotionController extends Controller
      */
     public function show(Promotion $promotion)
     {
+        if ($this->isManager() && $promotion->user_id !== Auth::id()) {
+            abort(403, 'Anda hanya dapat melihat promosi milik usaha Anda.');
+        }
+
         $promotion->load(['category', 'user']);
         return view('admin.promotions.show', compact('promotion'))
             ->with('statuses', $this->statuses)
@@ -209,6 +231,10 @@ class PromotionController extends Controller
      */
     public function edit(Promotion $promotion)
     {
+        if ($this->isManager() && $promotion->user_id !== Auth::id()) {
+            abort(403, 'Anda hanya dapat mengedit promosi milik usaha Anda.');
+        }
+
         $categories = Category::where('type', 'promotion')->orWhereNull('type')->orderBy('name')->get();
         return view('admin.promotions.edit', compact('promotion', 'categories'))
             ->with('statuses', $this->statuses)
@@ -220,6 +246,10 @@ class PromotionController extends Controller
      */
     public function update(Request $request, Promotion $promotion)
     {
+        if ($this->isManager() && $promotion->user_id !== Auth::id()) {
+            abort(403, 'Anda hanya dapat memperbarui promosi milik usaha Anda.');
+        }
+
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'slug' => 'nullable|string|max:255|unique:promotions,slug,' . $promotion->id,
@@ -306,6 +336,10 @@ class PromotionController extends Controller
      */
     public function destroy(Promotion $promotion)
     {
+        if ($this->isManager() && $promotion->user_id !== Auth::id()) {
+            abort(403, 'Anda hanya dapat menghapus promosi milik usaha Anda.');
+        }
+
         $promotion->delete();
 
         return redirect()->route('admin.promotions.index')
@@ -317,7 +351,11 @@ class PromotionController extends Controller
      */
     public function restore($id)
     {
-        $promotion = Promotion::onlyTrashed()->findOrFail($id);
+        $query = Promotion::onlyTrashed();
+        if ($this->isManager()) {
+            $query->where('user_id', Auth::id());
+        }
+        $promotion = $query->findOrFail($id);
         $promotion->restore();
 
         return redirect()->route('admin.promotions.index')
@@ -329,7 +367,11 @@ class PromotionController extends Controller
      */
     public function forceDelete($id)
     {
-        $promotion = Promotion::onlyTrashed()->findOrFail($id);
+        $query = Promotion::onlyTrashed();
+        if ($this->isManager()) {
+            $query->where('user_id', Auth::id());
+        }
+        $promotion = $query->findOrFail($id);
 
         // Delete images
         if ($promotion->featured_image) {

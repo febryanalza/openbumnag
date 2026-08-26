@@ -17,11 +17,31 @@ class OrderController extends Controller
     }
 
     /**
+     * Dapatkan umkm_id untuk manager
+     */
+    private function getManagerUmkmId(): ?int
+    {
+        $user = auth()->user();
+        if ($user && $user->hasRole('manager') && !$user->hasAnyRole(['super_admin', 'admin', 'content_manager'])) {
+            return $user->managedUmkm()?->id ?? $user->umkm?->id;
+        }
+        return null;
+    }
+
+    /**
      * Tampilkan daftar semua pesanan
      */
     public function index(Request $request)
     {
-        $query = Order::with('items')->latest();
+        $query = Order::with('items.catalog')->latest();
+
+        // Scope to manager's UMKM
+        $managerUmkmId = $this->getManagerUmkmId();
+        if ($managerUmkmId) {
+            $query->whereHas('items.catalog', function ($q) use ($managerUmkmId) {
+                $q->where('umkm_id', $managerUmkmId);
+            });
+        }
 
         // Filter by status
         if ($request->filled('status')) {
@@ -48,13 +68,20 @@ class OrderController extends Controller
 
         $orders = $query->paginate(20)->withQueryString();
 
-        // Statistics
+        // Statistics (scoped for manager)
+        $statsQuery = Order::query();
+        if ($managerUmkmId) {
+            $statsQuery->whereHas('items.catalog', function ($q) use ($managerUmkmId) {
+                $q->where('umkm_id', $managerUmkmId);
+            });
+        }
+
         $stats = [
-            'total'   => Order::count(),
-            'pending' => Order::where('status', 'pending')->count(),
-            'success' => Order::whereIn('status', ['paid', 'success'])->count(),
-            'failed'  => Order::whereIn('status', ['failed', 'cancelled'])->count(),
-            'revenue' => Order::whereIn('status', ['paid', 'success'])->sum('total_amount'),
+            'total'   => (clone $statsQuery)->count(),
+            'pending' => (clone $statsQuery)->where('status', 'pending')->count(),
+            'success' => (clone $statsQuery)->whereIn('status', ['paid', 'success'])->count(),
+            'failed'  => (clone $statsQuery)->whereIn('status', ['failed', 'cancelled'])->count(),
+            'revenue' => (clone $statsQuery)->whereIn('status', ['paid', 'success'])->sum('total_amount'),
         ];
 
         return view('admin.orders.index', compact('orders', 'stats'));
@@ -65,6 +92,17 @@ class OrderController extends Controller
      */
     public function show(Order $order)
     {
+        $managerUmkmId = $this->getManagerUmkmId();
+        if ($managerUmkmId) {
+            $hasItem = $order->items()->whereHas('catalog', function ($q) use ($managerUmkmId) {
+                $q->where('umkm_id', $managerUmkmId);
+            })->exists();
+
+            if (!$hasItem) {
+                abort(403, 'Anda tidak memiliki akses ke pesanan ini.');
+            }
+        }
+
         $order->load('items.catalog', 'user');
 
         // Cek status realtime dari Midtrans jika pending
@@ -80,13 +118,24 @@ class OrderController extends Controller
     }
 
     /**
-     * Update status pesanan secara manual (hanya untuk admin)
+     * Update status pesanan secara manual (hanya untuk admin & manager terkait)
      * 
      * Route: PATCH /admin/orders/{order}/status
      */
     public function updateStatus(Request $request, Order $order)
     {
         $this->authorize('update', $order);
+
+        $managerUmkmId = $this->getManagerUmkmId();
+        if ($managerUmkmId) {
+            $hasItem = $order->items()->whereHas('catalog', function ($q) use ($managerUmkmId) {
+                $q->where('umkm_id', $managerUmkmId);
+            })->exists();
+
+            if (!$hasItem) {
+                abort(403, 'Anda tidak memiliki akses untuk mengubah status pesanan ini.');
+            }
+        }
 
         $validated = $request->validate([
             'status' => 'required|in:pending,paid,success,failed,cancelled,refunded',
@@ -126,7 +175,14 @@ class OrderController extends Controller
      */
     public function export(Request $request)
     {
-        $query = Order::with('items')->latest();
+        $query = Order::with('items.catalog')->latest();
+
+        $managerUmkmId = $this->getManagerUmkmId();
+        if ($managerUmkmId) {
+            $query->whereHas('items.catalog', function ($q) use ($managerUmkmId) {
+                $q->where('umkm_id', $managerUmkmId);
+            });
+        }
 
         // Filter by status
         if ($request->filled('status')) {

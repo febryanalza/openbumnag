@@ -29,12 +29,23 @@ class GalleryController extends Controller
         'product' => 'Produk',
     ];
 
+    private function isManager(): bool
+    {
+        $user = Auth::user();
+        return $user && $user->hasRole('manager') && !$user->hasAnyRole(['super_admin', 'admin', 'content_manager']);
+    }
+
     /**
      * Display a listing of the resource.
      */
     public function index(Request $request)
     {
         $query = Gallery::with('user');
+
+        // Scope to manager's own galleries
+        if ($this->isManager()) {
+            $query->where('user_id', Auth::id());
+        }
 
         // Filter by trashed
         if ($request->filled('trashed') && $request->trashed === 'only') {
@@ -86,16 +97,25 @@ class GalleryController extends Controller
 
         $galleries = $query->paginate(20)->withQueryString();
 
-        // Stats
+        // Stats (scoped for manager)
+        $statsQuery = Gallery::query();
+        if ($this->isManager()) {
+            $statsQuery->where('user_id', Auth::id());
+        }
+
         $stats = [
-            'total' => Gallery::count(),
-            'images' => Gallery::where('file_type', 'image')->count(),
-            'videos' => Gallery::where('file_type', 'video')->count(),
-            'trashed' => Gallery::onlyTrashed()->count(),
+            'total' => (clone $statsQuery)->count(),
+            'images' => (clone $statsQuery)->where('file_type', 'image')->count(),
+            'videos' => (clone $statsQuery)->where('file_type', 'video')->count(),
+            'trashed' => (clone $statsQuery)->onlyTrashed()->count(),
         ];
 
         // Get unique albums for filter
-        $albums = Gallery::whereNotNull('album')->distinct()->pluck('album');
+        $albumsQuery = Gallery::whereNotNull('album')->distinct();
+        if ($this->isManager()) {
+            $albumsQuery->where('user_id', Auth::id());
+        }
+        $albums = $albumsQuery->pluck('album');
 
         return view('admin.galleries.index', compact('galleries', 'stats', 'albums'))
             ->with('fileTypes', $this->fileTypes)
@@ -169,127 +189,156 @@ class GalleryController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Gallery $gallery)
-    {
-        $gallery->load('user');
-        
-        // Increment views
-        $gallery->increment('views');
-        
-        return view('admin.galleries.show', compact('gallery'))
-            ->with('fileTypes', $this->fileTypes)
-            ->with('galleryTypes', $this->galleryTypes);
-    }
+     public function show(Gallery $gallery)
+     {
+         if ($this->isManager() && $gallery->user_id !== Auth::id()) {
+             abort(403, 'Anda hanya dapat melihat media galeri milik usaha Anda.');
+         }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Gallery $gallery)
-    {
-        $albums = Gallery::whereNotNull('album')->distinct()->pluck('album');
-        return view('admin.galleries.edit', compact('gallery', 'albums'))
-            ->with('fileTypes', $this->fileTypes)
-            ->with('galleryTypes', $this->galleryTypes);
-    }
+         $gallery->load('user');
+         
+         // Increment views
+         $gallery->increment('views');
+         
+         return view('admin.galleries.show', compact('gallery'))
+             ->with('fileTypes', $this->fileTypes)
+             ->with('galleryTypes', $this->galleryTypes);
+     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Gallery $gallery)
-    {
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'nullable|string|max:2000',
-            'file' => 'nullable|file|mimes:jpeg,png,jpg,gif,webp,mp4,webm,mov|max:51200',
-            'file_type' => 'required|in:image,video',
-            'type' => 'required|in:gallery,event,activity,product',
-            'album' => 'nullable|string|max:255',
-            'new_album' => 'nullable|string|max:255',
-            'taken_date' => 'nullable|date',
-            'photographer' => 'nullable|string|max:255',
-            'location' => 'nullable|string|max:255',
-            'is_featured' => 'boolean',
-            'order' => 'nullable|integer|min:0',
-        ]);
+     /**
+      * Show the form for editing the specified resource.
+      */
+     public function edit(Gallery $gallery)
+     {
+         if ($this->isManager() && $gallery->user_id !== Auth::id()) {
+             abort(403, 'Anda hanya dapat mengedit media galeri milik usaha Anda.');
+         }
 
-        // Handle file upload – optimasi jika gambar, pass-through jika video
-        if ($request->hasFile('file')) {
-            if ($gallery->file_path) {
-                $this->imageService->deleteImage($gallery->file_path);
-            }
-            $file = $request->file('file');
-            if ($validated['file_type'] === 'image') {
-                $validated['file_path'] = $this->imageService->processImage(
-                    $file,
-                    'galleries',
-                    'gallery',
-                    true
-                );
-            } else {
-                $validated['file_path'] = $file->store('galleries', 'public');
-            }
-            $validated['mime_type'] = $file->getMimeType();
-            $validated['file_size'] = $file->getSize();
-        }
-        unset($validated['file']);
+         $albumsQuery = Gallery::whereNotNull('album')->distinct();
+         if ($this->isManager()) {
+             $albumsQuery->where('user_id', Auth::id());
+         }
+         $albums = $albumsQuery->pluck('album');
 
-        // Handle new album
-        if (!empty($request->new_album)) {
-            $validated['album'] = $request->new_album;
-        }
-        unset($validated['new_album']);
+         return view('admin.galleries.edit', compact('gallery', 'albums'))
+             ->with('fileTypes', $this->fileTypes)
+             ->with('galleryTypes', $this->galleryTypes);
+     }
 
-        $validated['is_featured'] = $request->boolean('is_featured');
-        $validated['order'] = $validated['order'] ?? 0;
+     /**
+      * Update the specified resource in storage.
+      */
+     public function update(Request $request, Gallery $gallery)
+     {
+         if ($this->isManager() && $gallery->user_id !== Auth::id()) {
+             abort(403, 'Anda hanya dapat memperbarui media galeri milik usaha Anda.');
+         }
 
-        $gallery->update($validated);
+         $validated = $request->validate([
+             'title' => 'required|string|max:255',
+             'description' => 'nullable|string|max:2000',
+             'file' => 'nullable|file|mimes:jpeg,png,jpg,gif,webp,mp4,webm,mov|max:51200',
+             'file_type' => 'required|in:image,video',
+             'type' => 'required|in:gallery,event,activity,product',
+             'album' => 'nullable|string|max:255',
+             'new_album' => 'nullable|string|max:255',
+             'taken_date' => 'nullable|date',
+             'photographer' => 'nullable|string|max:255',
+             'location' => 'nullable|string|max:255',
+             'is_featured' => 'boolean',
+             'order' => 'nullable|integer|min:0',
+         ]);
 
-        return redirect()->route('admin.galleries.index')
-            ->with('success', 'Media galeri berhasil diperbarui.');
-    }
+         // Handle file upload – optimasi jika gambar, pass-through jika video
+         if ($request->hasFile('file')) {
+             if ($gallery->file_path) {
+                 $this->imageService->deleteImage($gallery->file_path);
+             }
+             $file = $request->file('file');
+             if ($validated['file_type'] === 'image') {
+                 $validated['file_path'] = $this->imageService->processImage(
+                     $file,
+                     'galleries',
+                     'gallery',
+                     true
+                 );
+             } else {
+                 $validated['file_path'] = $file->store('galleries', 'public');
+             }
+             $validated['mime_type'] = $file->getMimeType();
+             $validated['file_size'] = $file->getSize();
+         }
+         unset($validated['file']);
 
-    /**
-     * Remove the specified resource from storage (soft delete).
-     */
-    public function destroy(Gallery $gallery)
-    {
-        $gallery->delete();
+         // Handle new album
+         if (!empty($request->new_album)) {
+             $validated['album'] = $request->new_album;
+         }
+         unset($validated['new_album']);
 
-        return redirect()->route('admin.galleries.index')
-            ->with('success', 'Media berhasil dipindahkan ke sampah.');
-    }
+         $validated['is_featured'] = $request->boolean('is_featured');
+         $validated['order'] = $validated['order'] ?? 0;
 
-    /**
-     * Restore a soft-deleted resource.
-     */
-    public function restore($id)
-    {
-        $gallery = Gallery::onlyTrashed()->findOrFail($id);
-        $gallery->restore();
+         $gallery->update($validated);
 
-        return redirect()->route('admin.galleries.index')
-            ->with('success', 'Media berhasil dipulihkan.');
-    }
+         return redirect()->route('admin.galleries.index')
+             ->with('success', 'Media galeri berhasil diperbarui.');
+     }
 
-    /**
-     * Force delete a resource.
-     */
-    public function forceDelete($id)
-    {
-        $gallery = Gallery::onlyTrashed()->findOrFail($id);
+     /**
+      * Remove the specified resource from storage (soft delete).
+      */
+     public function destroy(Gallery $gallery)
+     {
+         if ($this->isManager() && $gallery->user_id !== Auth::id()) {
+             abort(403, 'Anda hanya dapat menghapus media galeri milik usaha Anda.');
+         }
 
-        // Delete file + thumbnail jika gambar
-        if ($gallery->file_path && $gallery->file_type === 'image') {
-            $this->imageService->deleteImage($gallery->file_path);
-        } elseif ($gallery->file_path) {
-            Storage::disk('public')->delete($gallery->file_path);
-        }
+         $gallery->delete();
 
-        $gallery->forceDelete();
+         return redirect()->route('admin.galleries.index')
+             ->with('success', 'Media berhasil dipindahkan ke sampah.');
+     }
 
-        return redirect()->route('admin.galleries.index')
-            ->with('success', 'Media berhasil dihapus permanen.');
-    }
+     /**
+      * Restore a soft-deleted resource.
+      */
+     public function restore($id)
+     {
+         $query = Gallery::onlyTrashed();
+         if ($this->isManager()) {
+             $query->where('user_id', Auth::id());
+         }
+         $gallery = $query->findOrFail($id);
+         $gallery->restore();
+
+         return redirect()->route('admin.galleries.index')
+             ->with('success', 'Media berhasil dipulihkan.');
+     }
+
+     /**
+      * Force delete a resource.
+      */
+     public function forceDelete($id)
+     {
+         $query = Gallery::onlyTrashed();
+         if ($this->isManager()) {
+             $query->where('user_id', Auth::id());
+         }
+         $gallery = $query->findOrFail($id);
+
+         // Delete file + thumbnail jika gambar
+         if ($gallery->file_path && $gallery->file_type === 'image') {
+             $this->imageService->deleteImage($gallery->file_path);
+         } elseif ($gallery->file_path) {
+             Storage::disk('public')->delete($gallery->file_path);
+         }
+
+         $gallery->forceDelete();
+
+         return redirect()->route('admin.galleries.index')
+             ->with('success', 'Media berhasil dihapus permanen.');
+     }
 
     /**
      * Bulk action handler.

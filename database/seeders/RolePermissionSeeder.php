@@ -186,7 +186,7 @@ class RolePermissionSeeder extends Seeder
         );
         $admin->syncPermissions($adminPermissions);
 
-        // 3. Manager - Mengelola UMKM miliknya sendiri (katalog, galeri, order)
+        // 3. Manager - Mengelola UMKM miliknya sendiri (katalog, galeri, promosi, order)
         $manager = Role::firstOrCreate(['name' => 'manager']);
         $managerPermissions = [
             // UMKM — hanya lihat & update (filter dilakukan di controller)
@@ -206,6 +206,13 @@ class RolePermissionSeeder extends Seeder
             'gallery.create',
             'gallery.update',
             'gallery.delete',
+
+            // Promotion — kelola promosi produk/usaha UMKM-nya
+            'promotion.view-any',
+            'promotion.view',
+            'promotion.create',
+            'promotion.update',
+            'promotion.delete',
 
             // Order — lihat & update status order UMKM-nya
             'order.view-any',
@@ -295,6 +302,10 @@ class RolePermissionSeeder extends Seeder
         ];
         $viewer->syncPermissions($viewerPermissions);
 
+        // 7. User - Public Customer / Regular User (No Admin Panel Access)
+        $userRole = Role::firstOrCreate(['name' => 'user']);
+        $userRole->syncPermissions([]);
+
         $this->command->info('Roles and Permissions created successfully!');
         $this->command->info('');
         $this->command->info('Available Roles:');
@@ -304,5 +315,6 @@ class RolePermissionSeeder extends Seeder
         $this->command->info('4. content_manager - Manage News, Promotions, Reports, Catalogs with publish rights');
         $this->command->info('5. editor          - Create and edit News, Promotions, Reports, Catalogs (no delete/publish)');
         $this->command->info('6. viewer          - Read-only access to all content');
+        $this->command->info('7. user            - Public customer (shopping & UMKM registration)');
     }
 }

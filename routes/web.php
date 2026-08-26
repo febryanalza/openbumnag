@@ -6,6 +6,9 @@ use App\Http\Controllers\PromotionController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\MerchantController;
 use Illuminate\Support\Facades\Route;
 
 // Public Routes
@@ -44,6 +47,26 @@ Route::get('/promo/{slug}', [PromotionController::class, 'show'])->name('promoti
 // Review Routes
 Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
 Route::post('/reviews/{review}/helpful', [ReviewController::class, 'helpful'])->name('reviews.helpful');
+
+// ===========================
+// Authentication Routes (Publik)
+// ===========================
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [LoginController::class, 'login'])->name('login.post');
+    Route::get('/register', [RegisterController::class, 'showRegisterForm'])->name('register');
+    Route::post('/register', [RegisterController::class, 'register'])->name('register.post');
+});
+Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->middleware('auth');
+
+// ===========================
+// Merchant (Pendaftaran UMKM)
+// ===========================
+Route::middleware('auth')->prefix('merchant')->name('merchant.')->group(function () {
+    Route::get('/daftar-umkm', [MerchantController::class, 'create'])->name('register');
+    Route::post('/daftar-umkm', [MerchantController::class, 'store'])->name('store');
+    Route::get('/status-umkm', [MerchantController::class, 'status'])->name('status');
+});
 
 // Test Error Pages (only in local/development environment)
 if (app()->environment(['local', 'development'])) {

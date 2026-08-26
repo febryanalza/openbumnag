@@ -135,9 +135,24 @@
                         </span>
                     </div>
 
+                    @auth
                     <a href="{{ route('orders.checkout') }}" class="w-full block text-center px-6 py-3 bg-primary text-white font-bold rounded-lg hover:bg-primary-600 transition-colors touch-target">
                         Lanjut ke Checkout →
                     </a>
+                    @else
+                    {{-- Guest: show login prompt --}}
+                    <div class="mb-3 p-3 bg-amber-50 border border-amber-200 rounded-lg text-center">
+                        <p class="text-xs text-amber-800 font-medium mb-1">⚠️ Anda belum masuk</p>
+                        <p class="text-xs text-amber-700">Login diperlukan untuk melanjutkan checkout</p>
+                    </div>
+                    <a href="{{ route('login') }}?redirect={{ urlencode(route('orders.checkout')) }}"
+                       class="w-full block text-center px-6 py-3 bg-primary text-white font-bold rounded-lg hover:bg-primary-600 transition-colors touch-target">
+                        Masuk untuk Checkout →
+                    </a>
+                    <a href="{{ route('register') }}" class="w-full block text-center mt-2 px-6 py-2.5 border border-gray-300 text-gray-600 font-medium text-sm rounded-lg hover:bg-gray-50 transition-colors">
+                        Belum punya akun? Daftar gratis
+                    </a>
+                    @endauth
                 </div>
             </div>
         </div>

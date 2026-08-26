@@ -6,7 +6,7 @@
 @section('content')
 <div class="space-y-6">
     {{-- Stats Cards --}}
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
             <div class="flex items-center gap-3">
                 <div class="p-2 bg-blue-100 rounded-lg">
@@ -62,6 +62,26 @@
                 </div>
             </div>
         </div>
+
+        {{-- Pending Registrations Card --}}
+        <a href="{{ route('admin.umkms.pending') }}" class="bg-amber-50 rounded-xl shadow-sm border-2 border-amber-300 p-4 hover:border-amber-400 transition-colors group">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-amber-200 rounded-lg group-hover:bg-amber-300 transition-colors">
+                    <svg class="w-6 h-6 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-sm text-amber-700 font-medium">Menunggu Verifikasi</p>
+                    <div class="flex items-center gap-2">
+                        <p class="text-2xl font-bold text-amber-900">{{ $stats['pending'] }}</p>
+                        @if($stats['pending'] > 0)
+                            <span class="px-2 py-0.5 bg-amber-500 text-white text-xs font-bold rounded-full animate-pulse">Baru</span>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </a>
     </div>
 
     {{-- Main Content Card --}}
@@ -73,14 +93,26 @@
                     <h3 class="text-lg font-semibold text-gray-900">Daftar UMKM</h3>
                     <p class="text-sm text-gray-500">Kelola semua unit usaha mikro, kecil, dan menengah</p>
                 </div>
-                @can('umkm.create')
-                <a href="{{ route('admin.umkms.create') }}" class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white font-medium text-sm rounded-lg transition-colors">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-                    </svg>
-                    Tambah UMKM
-                </a>
-                @endcan
+                <div class="flex items-center gap-2 flex-wrap">
+                    {{-- Pending Badge Link --}}
+                    @if(($stats['pending'] ?? 0) > 0)
+                    <a href="{{ route('admin.umkms.pending') }}" class="inline-flex items-center gap-2 px-4 py-2 bg-amber-100 border border-amber-300 text-amber-800 font-semibold text-sm rounded-lg hover:bg-amber-200 transition-colors">
+                        <span class="relative flex h-2.5 w-2.5">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
+                        </span>
+                        {{ $stats['pending'] }} Menunggu Verifikasi
+                    </a>
+                    @endif
+                    @can('umkm.create')
+                    <a href="{{ route('admin.umkms.create') }}" class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white font-medium text-sm rounded-lg transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        Tambah UMKM
+                    </a>
+                    @endcan
+                </div>
             </div>
         </div>
 

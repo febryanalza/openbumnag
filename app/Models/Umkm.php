@@ -10,6 +10,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 /**
+ * Status UMKM:
+ * - pending: mendaftar via frontend, menunggu verifikasi admin
+ * - active:  sudah diverifikasi dan aktif (default untuk UMKM yang dibuat admin)
+ * - rejected: ditolak admin
+ */
+
+/**
  * App\Models\Umkm
  *
  * Merepresentasikan Unit Usaha Mikro, Kecil, dan Menengah (UMKM)
@@ -22,6 +29,7 @@ class Umkm extends Model
 
     protected $fillable = [
         'manager_id',
+        'submitted_by',
         'name',
         'nagari_name',
         'slug',
@@ -54,6 +62,8 @@ class Umkm extends Model
         'longitude',
         'operating_hours',
         'is_active',
+        'status',
+        'rejection_reason',
     ];
 
     protected $casts = [
@@ -64,6 +74,11 @@ class Umkm extends Model
         'longitude'        => 'decimal:7',
         'is_active'        => 'boolean',
     ];
+
+    // Status constants
+    const STATUS_PENDING  = 'pending';
+    const STATUS_ACTIVE   = 'active';
+    const STATUS_REJECTED = 'rejected';
 
     protected static function boot()
     {
@@ -107,6 +122,36 @@ class Umkm extends Model
         return $query->where('is_active', true);
     }
 
+    public function scopePending($query)
+    {
+        return $query->where('status', self::STATUS_PENDING);
+    }
+
+    public function scopeApproved($query)
+    {
+        return $query->where('status', self::STATUS_ACTIVE);
+    }
+
+    public function scopeRejected($query)
+    {
+        return $query->where('status', self::STATUS_REJECTED);
+    }
+
+    public function isPending(): bool
+    {
+        return $this->status === self::STATUS_PENDING;
+    }
+
+    public function isApproved(): bool
+    {
+        return $this->status === self::STATUS_ACTIVE;
+    }
+
+    public function isRejected(): bool
+    {
+        return $this->status === self::STATUS_REJECTED;
+    }
+
     // ==================== RELATIONSHIPS ====================
 
     /**
@@ -123,5 +168,13 @@ class Umkm extends Model
     public function catalogs(): HasMany
     {
         return $this->hasMany(Catalog::class, 'umkm_id');
+    }
+
+    /**
+     * User yang mendaftarkan UMKM ini (via form publik).
+     */
+    public function submittedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'submitted_by');
     }
 }
