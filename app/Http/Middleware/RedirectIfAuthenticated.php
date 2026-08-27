@@ -21,7 +21,16 @@ class RedirectIfAuthenticated
 
         foreach ($guards as $guard) {
             if (Auth::guard($guard)->check()) {
-                return redirect('/admin/dashboard');
+                /** @var \App\Models\User $user */
+                $user = Auth::guard($guard)->user();
+
+                // Admin panel users go to admin dashboard
+                if ($user->isStrictAdmin()) {
+                    return redirect('/admin/dashboard');
+                }
+
+                // All other authenticated users (termasuk manager & user biasa) go to home
+                return redirect('/');
             }
         }
 

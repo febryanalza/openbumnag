@@ -169,7 +169,7 @@
                     </div>
                 </a>
 
-                <a href="{{ route('contact') }}" 
+                <a href="{{ route('contact.index') }}" 
                    class="group p-4 rounded-xl bg-gradient-to-br from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200 transition-all duration-200 hover:shadow-md">
                     <div class="flex flex-col items-center text-center">
                         <div class="w-10 h-10 sm:w-12 sm:h-12 mb-2 rounded-full bg-blue-600 text-white flex items-center justify-center group-hover:scale-110 transition-transform">

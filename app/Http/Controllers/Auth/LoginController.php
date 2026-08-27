@@ -18,8 +18,8 @@ class LoginController extends Controller
     {
         if (Auth::check()) {
             $user = Auth::user();
-            // Jika user sudah login dan punya akses admin, redirect ke admin
-            if ($user->canAccessAdmin()) {
+            // Jika user sudah login dan merupakan strict admin, redirect ke admin
+            if ($user->isStrictAdmin()) {
                 return redirect()->route('admin.dashboard');
             }
             return redirect()->route('home');
@@ -62,13 +62,13 @@ class LoginController extends Controller
         /** @var \App\Models\User $user */
         $user = Auth::user();
 
-        // Redirect admin ke dashboard admin
-        if ($user->canAccessAdmin()) {
+        // Redirect strict admin ke dashboard admin (super_admin, admin, content_manager, editor, viewer)
+        if ($user->isStrictAdmin()) {
             return redirect()->intended(route('admin.dashboard'))
                 ->with('success', 'Selamat datang kembali, ' . $user->name . '!');
         }
 
-        // Redirect user biasa ke halaman yang dituju atau home
+        // Manager & user biasa: redirect ke intended URL (mis. checkout) atau home
         return redirect()->intended(route('home'))
             ->with('success', 'Selamat datang kembali, ' . $user->name . '!');
     }

@@ -67,9 +67,23 @@ class User extends Authenticatable
      * Check if user can access admin panel
      * Requires at least one role or permission
      */
+    /**
+     * Check if user can access admin panel (semua role yang punya akses panel)
+     */
     public function canAccessAdmin(): bool
     {
         return $this->hasAnyRole(['super_admin', 'admin', 'manager', 'content_manager', 'editor', 'viewer'])
+            || $this->hasAnyPermission(['access_admin', 'view_dashboard']);
+    }
+
+    /**
+     * Check if user is a strict admin (should be auto-redirected to admin panel after login).
+     * Manager role dikecualikan — mereka bisa akses admin, tapi tidak diredirect otomatis
+     * agar bisa berbelanja / checkout sebagai pembeli biasa.
+     */
+    public function isStrictAdmin(): bool
+    {
+        return $this->hasAnyRole(['super_admin', 'admin', 'content_manager', 'editor', 'viewer'])
             || $this->hasAnyPermission(['access_admin', 'view_dashboard']);
     }
 
