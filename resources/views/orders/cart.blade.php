@@ -72,14 +72,32 @@
                                         Rp {{ number_format($item['product_price'], 0, ',', '.') }}
                                     </td>
                                     <td class="px-4 sm:px-6 py-4">
-                                        <form action="{{ route('orders.update-cart') }}" method="POST" class="flex items-center justify-center">
+                                        <form action="{{ route('orders.update-cart') }}" method="POST"
+                                              class="qty-form flex items-center justify-center"
+                                              data-cart-key="{{ $cartKey }}">
                                             @csrf
                                             <input type="hidden" name="cart_key" value="{{ $cartKey }}">
-                                            <div class="flex items-center border border-gray-300 rounded">
-                                                <button type="button" onclick="this.parentElement.querySelector('input[name=quantity]').value = Math.max(1, parseInt(this.parentElement.querySelector('input[name=quantity]').value) - 1); this.closest('form').submit();" class="px-2 py-1 text-gray-500 hover:bg-gray-100">−</button>
-                                                <input type="number" name="quantity" value="{{ $item['quantity'] }}" min="1" class="w-12 text-center border-0 text-sm" readonly>
-                                                <button type="button" onclick="this.parentElement.querySelector('input[name=quantity]').value = parseInt(this.parentElement.querySelector('input[name=quantity]').value) + 1; this.closest('form').submit();" class="px-2 py-1 text-gray-500 hover:bg-gray-100">+</button>
+                                            <div class="qty-wrapper flex items-center border border-gray-300 rounded-lg overflow-hidden transition-all duration-200">
+                                                <button type="button"
+                                                        class="qty-btn qty-dec px-3 py-1.5 text-gray-500 hover:bg-gray-100 active:bg-gray-200 transition-colors select-none font-medium"
+                                                        aria-label="Kurangi">−</button>
+                                                <input type="number"
+                                                       name="quantity"
+                                                       value="{{ $item['quantity'] }}"
+                                                       min="1"
+                                                       class="qty-input w-14 text-center border-0 text-sm font-semibold focus:outline-none focus:ring-1 focus:ring-primary py-1.5 bg-transparent"
+                                                       aria-label="Jumlah {{ $item['product_name'] }}">
+                                                <button type="button"
+                                                        class="qty-btn qty-inc px-3 py-1.5 text-gray-500 hover:bg-gray-100 active:bg-gray-200 transition-colors select-none font-medium"
+                                                        aria-label="Tambah">+</button>
                                             </div>
+                                            {{-- Indikator loading (tersembunyi awalnya) --}}
+                                            <span class="qty-spinner ml-2 hidden">
+                                                <svg class="animate-spin h-4 w-4 text-primary" fill="none" viewBox="0 0 24 24">
+                                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                                                </svg>
+                                            </span>
                                         </form>
                                     </td>
                                     <td class="px-4 sm:px-6 py-4 text-right font-semibold text-gray-900 text-sm sm:text-base">
@@ -172,3 +190,125 @@
     </div>
 </section>
 @endsection
+
+@push('scripts')
+<script>
+(function () {
+    'use strict';
+
+    /**
+     * DELAY sebelum form disubmit setelah user berhenti mengubah quantity.
+     * Nilai 800ms = cukup responsif namun tidak membanjiri server saat user
+     * mengetik angka multi-digit (mis. "10", "100") atau menekan +/− berulang.
+     */
+    const DEBOUNCE_DELAY = 800; // ms
+
+    // Simpan timer per form agar debounce bekerja per-item secara independen
+    const timers = new Map();
+
+    /**
+     * Jadwalkan submit form dengan debounce.
+     * Setiap panggilan baru me-reset timer yang ada untuk form tersebut.
+     */
+    function scheduleSubmit(form) {
+        const key = form.dataset.cartKey;
+
+        // Reset timer yang sedang berjalan untuk form ini
+        if (timers.has(key)) {
+            clearTimeout(timers.get(key));
+        }
+
+        // Tampilkan spinner & border biru sebagai feedback visual
+        const spinner = form.querySelector('.qty-spinner');
+        const wrapper = form.querySelector('.qty-wrapper');
+        if (spinner) spinner.classList.remove('hidden');
+        if (wrapper) wrapper.classList.add('border-primary', 'ring-1', 'ring-primary');
+
+        // Jadwalkan submit setelah DEBOUNCE_DELAY ms
+        const timerId = setTimeout(function () {
+            timers.delete(key);
+            form.submit();
+        }, DEBOUNCE_DELAY);
+
+        timers.set(key, timerId);
+    }
+
+    /**
+     * Validasi dan clamp nilai quantity agar selalu >= 1.
+     */
+    function clampQty(input) {
+        const val = parseInt(input.value, 10);
+        if (isNaN(val) || val < 1) {
+            input.value = 1;
+        } else {
+            input.value = val;
+        }
+    }
+
+    // Inisialisasi setiap form quantity
+    document.querySelectorAll('.qty-form').forEach(function (form) {
+        const input   = form.querySelector('.qty-input');
+        const decBtn  = form.querySelector('.qty-dec');
+        const incBtn  = form.querySelector('.qty-inc');
+
+        if (!input) return;
+
+        // --- Tombol KURANGI (−) ---
+        if (decBtn) {
+            decBtn.addEventListener('click', function () {
+                const current = parseInt(input.value, 10) || 1;
+                if (current > 1) {
+                    input.value = current - 1;
+                    scheduleSubmit(form);
+                }
+            });
+        }
+
+        // --- Tombol TAMBAH (+) ---
+        if (incBtn) {
+            incBtn.addEventListener('click', function () {
+                const current = parseInt(input.value, 10) || 1;
+                input.value = current + 1;
+                scheduleSubmit(form);
+            });
+        }
+
+        // --- Input langsung dari keyboard ---
+        // 'input' event dipicu setiap kali nilai berubah (termasuk paste)
+        input.addEventListener('input', function () {
+            scheduleSubmit(form);
+        });
+
+        // Saat focus keluar, validasi nilai dan submit jika berubah
+        input.addEventListener('blur', function () {
+            const before = parseInt(this.dataset.before || this.value, 10);
+            clampQty(this);
+            if (parseInt(this.value, 10) !== before) {
+                scheduleSubmit(form);
+            }
+        });
+
+        // Simpan nilai awal saat mendapat focus (untuk deteksi perubahan di blur)
+        input.addEventListener('focus', function () {
+            this.dataset.before = this.value;
+        });
+
+        // Tekan Enter langsung submit tanpa tunggu debounce
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                clampQty(this);
+
+                // Batalkan timer debounce yang ada dan langsung submit
+                const key = form.dataset.cartKey;
+                if (timers.has(key)) {
+                    clearTimeout(timers.get(key));
+                    timers.delete(key);
+                }
+                form.submit();
+            }
+        });
+    });
+})();
+</script>
+@endpush
