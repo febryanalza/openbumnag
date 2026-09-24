@@ -25,8 +25,8 @@
                         </div>
                     @endif
                     <div>
-                        <h3 class="text-lg font-bold">{{ $globalSettings['site_name'] ?? 'BUMNag Batu Hampar' }}</h3>
-                        <p class="text-sm text-mint-200">{{ $globalSettings['site_tagline'] ?? 'BUMNag Batu Hampar' }}</p>
+                        <h3 class="text-lg font-bold">{{ $globalSettings['site_name'] ?? 'UMKM Batu Hampar' }}</h3>
+                        <p class="text-sm text-mint-200">{{ $globalSettings['site_tagline'] ?? 'UMKM Batu Hampar' }}</p>
                     </div>
                 </div>
                 <p class="text-sm text-mint-200 leading-relaxed">
@@ -167,7 +167,7 @@
         <div class="border-t border-sage-700 mt-8 pt-8">
             <div class="flex flex-col md:flex-row justify-between items-center">
                 <p class="text-sm text-mint-200">
-                    &copy; {{ date('Y') }} {{ $globalSettings['site_name'] ?? 'BUMNag Batu Hampar' }}. All rights reserved.
+                    &copy; {{ date('Y') }} {{ $globalSettings['site_name'] ?? 'UMKM Batu Hampar' }}. All rights reserved.
                 </p>
                 <div class="flex space-x-6 mt-4 md:mt-0">
                     <a href="#" class="text-sm text-mint-200 hover:text-secondary transition-colors duration-200">

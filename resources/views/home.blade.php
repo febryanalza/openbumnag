@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $settings['site_name'] ?? 'Beranda')
-@section('description', $settings['site_description'] ?? 'BUMNag Batu Hampar')
+@section('description', $settings['site_description'] ?? 'UMKM Batu Hampar')
 
 @section('content')
 <!-- Hero Slider Section -->

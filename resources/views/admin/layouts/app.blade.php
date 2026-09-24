@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Admin Panel') - BUMNag</title>
+    <title>@yield('title', 'Admin Panel') - UMKM</title>
     
     <!-- Tailwind CSS CDN (temporary - will be replaced with compiled assets) -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -58,7 +58,7 @@
         <!-- Sidebar -->
         <aside class="w-64 bg-gray-800 text-white flex flex-col h-screen fixed">
             <div class="p-4 flex-shrink-0">
-                <h1 class="text-2xl font-bold text-amber-400">BUMNag Admin</h1>
+                <h1 class="text-2xl font-bold text-amber-400">UMKM Admin</h1>
             </div>
             
             <nav class="flex-1 overflow-y-auto mt-4 pb-4">

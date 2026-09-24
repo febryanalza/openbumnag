@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Daftarkan UMKM Anda')
-@section('description', 'Daftarkan UMKM Anda di marketplace BUMNag Batu Hampar dan jangkau lebih banyak pelanggan')
+@section('description', 'Daftarkan UMKM Anda di marketplace UMKM Batu Hampar dan jangkau lebih banyak pelanggan')
 
 @push('styles')
 <style>
@@ -23,11 +23,11 @@
     <div class="max-w-4xl mx-auto text-center">
         <div class="inline-flex items-center gap-2 bg-white/20 text-white text-sm font-medium px-4 py-2 rounded-full mb-4 backdrop-blur-sm">
             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-            Program UMKM Digital BUMNag
+            Program UMKM Digital
         </div>
         <h1 class="text-3xl md:text-4xl font-bold text-white mb-4">Daftarkan UMKM Anda</h1>
         <p class="text-white/80 text-lg max-w-2xl mx-auto">
-            Bergabunglah dengan ekosistem digital BUMNag dan jangkau ribuan pelanggan baru. Proses pendaftaran mudah dan gratis!
+            Bergabunglah dengan ekosistem digital UMKM Batu Hampar dan jangkau ribuan pelanggan baru. Proses pendaftaran mudah dan gratis!
         </p>
     </div>
 </section>
@@ -51,7 +51,7 @@
                 </div>
                 <div>
                     <h3 class="font-bold text-gray-900 mb-1">Terverifikasi Resmi</h3>
-                    <p class="text-sm text-gray-600">UMKM Anda akan diverifikasi oleh pengelola BUMNag dan mendapat badge resmi</p>
+                    <p class="text-sm text-gray-600">UMKM Anda akan diverifikasi oleh pengelola nagari dan mendapat badge resmi</p>
                 </div>
             </div>
             <div class="benefit-card bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-start gap-4">
@@ -222,7 +222,7 @@
                         <div>
                             <h4 class="text-sm font-semibold text-amber-800">Informasi Penting</h4>
                             <ul class="text-xs text-amber-700 mt-1 space-y-1 list-disc list-inside">
-                                <li>Pendaftaran Anda akan ditinjau oleh tim BUMNag dalam <strong>1-3 hari kerja</strong></li>
+                                <li>Pendaftaran Anda akan ditinjau oleh tim UMKM dalam <strong>1-3 hari kerja</strong></li>
                                 <li>Setelah disetujui, Anda akan mendapat akses sebagai <strong>Manager UMKM</strong></li>
                                 <li>Anda bisa mengelola produk, galeri, dan melihat pesanan UMKM Anda</li>
                                 <li>Pastikan data yang Anda masukkan benar dan dapat diverifikasi</li>

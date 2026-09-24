@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Status Pendaftaran UMKM')
-@section('description', 'Cek status pendaftaran UMKM Anda di marketplace BUMNag')
+@section('description', 'Cek status pendaftaran UMKM Anda di marketplace UMKM')
 
 @push('styles')
 <style>
@@ -59,7 +59,7 @@
                     </div>
                     <div>
                         <h2 class="text-lg font-bold text-amber-900">Menunggu Verifikasi</h2>
-                        <p class="text-amber-700 text-sm">Pendaftaran Anda sedang ditinjau oleh tim BUMNag</p>
+                        <p class="text-amber-700 text-sm">Pendaftaran Anda sedang ditinjau oleh tim nagari</p>
                     </div>
                 </div>
 
@@ -175,7 +175,7 @@
                     @php
                         $steps = [
                             ['label' => 'Pendaftaran Dikirim', 'desc' => 'Formulir berhasil diterima sistem', 'done' => true],
-                            ['label' => 'Tinjauan Admin', 'desc' => 'Tim BUMNag sedang memverifikasi data Anda', 'done' => $umkm->status !== 'pending'],
+                            ['label' => 'Tinjauan Admin', 'desc' => 'nagari sedang memverifikasi data Anda', 'done' => $umkm->status !== 'pending'],
                             ['label' => 'Verifikasi Selesai', 'desc' => $umkm->status === 'rejected' ? 'Pendaftaran tidak disetujui' : 'UMKM Anda resmi terdaftar', 'done' => $umkm->status === 'active'],
                         ];
                     @endphp

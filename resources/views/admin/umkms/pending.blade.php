@@ -208,7 +208,7 @@
                     Alasan Penolakan <span class="text-red-500">*</span>
                 </label>
                 <textarea name="rejection_reason" id="rejection_reason" rows="4" required
-                    placeholder="Contoh: Data UMKM tidak lengkap, nama nagari tidak sesuai dengan wilayah BUMNag, dll."
+                    placeholder="Contoh: Data UMKM tidak lengkap, nama nagari tidak sesuai dengan wilayah UMKM, dll."
                     class="w-full px-4 py-3 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-red-300 focus:border-red-400 outline-none resize-none transition-all"></textarea>
             </div>
             <div class="flex gap-3 pt-2">

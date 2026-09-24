@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $settings['about_page_title'] ?? 'Tentang Kami')
-@section('description', $settings['about_page_description'] ?? 'Mengenal BUMNag Batu Hampar')
+@section('description', $settings['about_page_description'] ?? 'Mengenal UMKM Batu Hampar')
 
 @section('content')
 <!-- Hero Section -->
@@ -15,7 +15,7 @@
                 {{ $settings['about_page_title'] ?? 'Tentang Kami' }}
             </h1>
             <p class="text-xl md:text-2xl text-white/90 max-w-3xl mx-auto" data-aos="fade-up" data-aos-delay="100">
-                {{ $settings['about_page_subtitle'] ?? 'Mengenal BUMNag Batu Hampar' }}
+                {{ $settings['about_page_subtitle'] ?? 'Mengenal UMKM di Batu Hampar' }}
             </p>
         </div>
     </div>
@@ -26,7 +26,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="max-w-4xl mx-auto text-center">
             <p class="text-lg md:text-xl text-gray-700 leading-relaxed" data-aos="fade-up">
-                {{ $settings['about_page_description'] ?? 'BUMNag Batu Hampar adalah Badan Usaha Milik Nagari yang berkomitmen untuk meningkatkan kesejahteraan masyarakat.' }}
+                {{ $settings['about_page_description'] ?? 'UMKM di Batu Hampar adalah Badan Usaha Milik Nagari yang berkomitmen untuk meningkatkan kesejahteraan masyarakat.' }}
             </p>
         </div>
     </div>
@@ -48,7 +48,7 @@
                     {{ $settings['about_vision_title'] ?? 'Visi Kami' }}
                 </h3>
                 <p class="text-gray-600 leading-relaxed">
-                    {{ $settings['about_vision_content'] ?? 'Menjadi BUMNag terdepan yang mandiri, profesional, dan berkelanjutan.' }}
+                    {{ $settings['about_vision_content'] ?? 'Menjadi UMKM terdepan yang mandiri, profesional, dan berkelanjutan.' }}
                 </p>
             </div>
 
@@ -85,7 +85,7 @@
     </div>
 </section>
 
-<!-- BUMNag Profiles -->
+<!-- UMKM Profiles -->
 <section class="py-20 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center mb-16">

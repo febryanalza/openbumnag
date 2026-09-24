@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Masuk')
-@section('description', 'Masuk ke akun Anda untuk mulai berbelanja di marketplace BUMNag Batu Hampar')
+@section('description', 'Masuk ke akun Anda untuk mulai berbelanja di marketplace UMKM Batu Hampar')
 
 @push('styles')
 <style>
@@ -68,7 +68,7 @@
                     </div>
                 @endif
                 <div>
-                    <h1 class="text-2xl font-bold text-white">{{ $globalSettings['site_name'] ?? 'BUMNag Batu Hampar' }}</h1>
+                    <h1 class="text-2xl font-bold text-white">{{ $globalSettings['site_name'] ?? 'UMKM Batu Hampar' }}</h1>
                     <p class="text-white/70 text-sm">Marketplace UMKM Lokal</p>
                 </div>
             </a>
@@ -187,7 +187,7 @@
             <!-- Admin note -->
             <div class="mt-5 pt-5 border-t border-gray-100">
                 <p class="text-center text-xs text-gray-400">
-                    Pengelola BUMNag?
+                    Pengelola UMKM?
                     <a href="{{ route('admin.login') }}" class="text-sage-600 hover:text-sage-700 font-medium transition-colors ml-1">Login Admin Panel →</a>
                 </p>
             </div>
