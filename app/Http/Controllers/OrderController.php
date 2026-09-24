@@ -94,6 +94,11 @@ class OrderController extends Controller
 
         session()->put('cart', $cart);
 
+        // Jika AJAX request, kembalikan JSON agar halaman tidak ter-refresh
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json(['success' => true, 'message' => 'Keranjang diperbarui']);
+        }
+
         return redirect()->route('orders.cart')->with('success', 'Keranjang diperbarui');
     }
 

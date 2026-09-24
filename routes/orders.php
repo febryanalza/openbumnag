@@ -4,26 +4,28 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\Api\PaymentController;
 use Illuminate\Support\Facades\Route;
 
-// Public order routes (keranjang bisa diakses semua)
+// Order routes (semua dalam satu prefix group agar urutan route terjaga)
 Route::prefix('order')->name('orders.')->group(function () {
+    // --- Public routes ---
     Route::get('/cart', [OrderController::class, 'cart'])->name('cart');
     Route::post('/add-to-cart/{catalog}', [OrderController::class, 'addToCart'])->name('add-to-cart');
     Route::post('/update-cart', [OrderController::class, 'updateCart'])->name('update-cart');
     Route::delete('/remove-from-cart/{cartKey}', [OrderController::class, 'removeFromCart'])->name('remove-from-cart');
 
-    // Midtrans callbacks (tidak perlu auth - dipanggil dari redirect Midtrans)
+    // --- Protected routes (HARUS sebelum wildcard /{orderId}) ---
+    // Route statis spesifik harus didefinisikan SEBELUM wildcard agar tidak tertangkap duluan
+    Route::middleware('auth')->group(function () {
+        Route::get('/checkout', [OrderController::class, 'checkout'])->name('checkout');
+        Route::post('/create', [OrderController::class, 'createOrder'])->name('create');
+    });
+
+    // --- Midtrans callbacks (tidak perlu auth - dipanggil dari redirect Midtrans) ---
     Route::get('/finish/{orderId}', [OrderController::class, 'finish'])->name('finish');
     Route::get('/unfinish/{orderId}', [OrderController::class, 'unfinish'])->name('unfinish');
     Route::get('/error/{orderId}', [OrderController::class, 'error'])->name('error');
 
-    // View order
+    // --- Wildcard (HARUS paling bawah) ---
     Route::get('/{orderId}', [OrderController::class, 'show'])->name('show');
-});
-
-// Protected order routes (hanya untuk user yang sudah login)
-Route::prefix('order')->name('orders.')->middleware('auth')->group(function () {
-    Route::get('/checkout', [OrderController::class, 'checkout'])->name('checkout');
-    Route::post('/create', [OrderController::class, 'createOrder'])->name('create');
 });
 
 // API Payment routes (webhook & checks)
