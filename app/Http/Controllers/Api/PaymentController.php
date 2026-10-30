@@ -113,6 +113,17 @@ class PaymentController extends Controller
         try {
             $order = Order::findOrFail($orderId);
 
+            // Jika pesanan COD, tidak perlu cek status ke Midtrans
+            if ($order->isCod()) {
+                return response()->json([
+                    'success'        => true,
+                    'order_status'   => $order->status,
+                    'payment_method' => 'cod',
+                    'message'        => 'Pesanan COD diproses secara offline/tunai',
+                    'status_updated' => false,
+                ]);
+            }
+
             // Get status dari Midtrans
             $midtransResult = $this->midtransService->getTransactionStatus($order->order_number);
 

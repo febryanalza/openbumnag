@@ -7,6 +7,7 @@ use App\Models\Umkm;
 use App\Models\Catalog;
 use App\Models\Gallery;
 use App\Models\News;
+use App\Models\Order;
 use App\Models\Promotion;
 use App\Models\Report;
 use App\Models\Setting;
@@ -31,6 +32,15 @@ class HomeController extends Controller
         $homepageData = CacheService::getHomepageData();
         $settings = CacheService::getHomepageSettings();
 
+        // Pesanan aktif pengguna (jika sedang login) untuk live tracking langsung
+        $myActiveOrder = null;
+        if (auth()->check()) {
+            $myActiveOrder = Order::with(['items.catalog', 'trackings'])
+                ->where('user_id', auth()->id())
+                ->latest()
+                ->first();
+        }
+
         return view('home', [
             'heroImages' => $homepageData['heroImages'],
             'umkms' => $homepageData['umkms'],
@@ -38,6 +48,9 @@ class HomeController extends Controller
             'latestReports' => $homepageData['latestReports'],
             'promotions' => $homepageData['promotions'],
             'featuredCatalogs' => $homepageData['featuredCatalogs'],
+            'catalogs' => $homepageData['catalogs'] ?? $homepageData['featuredCatalogs'],
+            'categories' => $homepageData['categories'] ?? collect(),
+            'myActiveOrder' => $myActiveOrder,
             'settings' => $settings,
         ]);
     }

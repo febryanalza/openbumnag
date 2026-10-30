@@ -198,6 +198,21 @@ class CacheService
                     ->where('is_featured', true)
                     ->orderBy('created_at', 'desc')
                     ->get(['id', 'name', 'slug', 'description', 'price', 'unit', 'featured_image', 'umkm_id', 'category', 'stock', 'is_featured']),
+
+                'catalogs' => Catalog::with('umkm:id,name,slug')
+                    ->withCount(['approvedReviews as reviews_count'])
+                    ->withAvg('approvedReviews as average_rating', 'rating')
+                    ->where('is_available', true)
+                    ->orderBy('is_featured', 'desc')
+                    ->orderBy('created_at', 'desc')
+                    ->get(['id', 'name', 'slug', 'description', 'price', 'unit', 'featured_image', 'umkm_id', 'category', 'stock', 'is_featured']),
+
+                'categories' => Catalog::where('is_available', true)
+                    ->whereNotNull('category')
+                    ->where('category', '!=', '')
+                    ->select('category')
+                    ->distinct()
+                    ->pluck('category'),
             ];
         });
     }

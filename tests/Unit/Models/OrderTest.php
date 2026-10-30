@@ -7,6 +7,7 @@ use App\Models\OrderItem;
 use App\Models\Catalog;
 use App\Models\Umkm;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
@@ -15,6 +16,8 @@ use Tests\TestCase;
  */
 class OrderTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected $user;
     protected $catalog;
     protected $umkm;

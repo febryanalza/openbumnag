@@ -47,6 +47,14 @@
             </select>
         </div>
         <div>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Metode</label>
+            <select name="payment_method" class="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary">
+                <option value="">Semua Metode</option>
+                <option value="cod" {{ request('payment_method') === 'cod' ? 'selected' : '' }}>COD (Bayar di Tempat)</option>
+                <option value="midtrans" {{ request('payment_method') === 'midtrans' ? 'selected' : '' }}>Midtrans (Online)</option>
+            </select>
+        </div>
+        <div>
             <label class="block text-xs font-medium text-gray-700 mb-1">Dari Tanggal</label>
             <input type="date" name="date_from" value="{{ request('date_from') }}"
                    class="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary">
@@ -60,7 +68,7 @@
             <button type="submit" class="px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-600 transition-colors">
                 Filter
             </button>
-            @if(request()->hasAny(['search', 'status', 'date_from', 'date_to']))
+            @if(request()->hasAny(['search', 'status', 'payment_method', 'date_from', 'date_to']))
             <a href="{{ route('admin.orders.index') }}" class="px-4 py-2 bg-gray-200 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-300 transition-colors">
                 Reset
             </a>
@@ -74,7 +82,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
             </svg>
             Export CSV
-            @if(request()->hasAny(['search', 'status', 'date_from', 'date_to']))
+            @if(request()->hasAny(['search', 'status', 'payment_method', 'date_from', 'date_to']))
             <span class="ml-1 bg-green-400 text-green-900 text-xs font-bold px-1.5 py-0.5 rounded-full">Filter</span>
             @endif
         </a>
@@ -82,7 +90,7 @@
     </form>
 
     {{-- Indikator Filter Aktif --}}
-    @if(request()->hasAny(['search', 'status', 'date_from', 'date_to']))
+    @if(request()->hasAny(['search', 'status', 'payment_method', 'date_from', 'date_to']))
     <div class="mt-3 flex flex-wrap items-center gap-2 text-xs">
         <span class="text-gray-500 font-medium">Filter aktif:</span>
         @if(request('search'))
@@ -95,6 +103,11 @@
         @php $statusLabelsFilter = ['pending'=>'Menunggu','paid'=>'Dibayar','success'=>'Berhasil','failed'=>'Gagal','cancelled'=>'Dibatalkan','refunded'=>'Dikembalikan']; @endphp
         <span class="inline-flex items-center gap-1 bg-purple-50 text-purple-700 border border-purple-200 px-2 py-1 rounded-full">
             Status: <strong>{{ $statusLabelsFilter[request('status')] ?? request('status') }}</strong>
+        </span>
+        @endif
+        @if(request('payment_method'))
+        <span class="inline-flex items-center gap-1 bg-amber-50 text-amber-700 border border-amber-200 px-2 py-1 rounded-full">
+            Metode: <strong>{{ request('payment_method') === 'cod' ? 'COD (Bayar di Tempat)' : strtoupper(request('payment_method')) }}</strong>
         </span>
         @endif
         @if(request('date_from'))
@@ -166,6 +179,17 @@
                         <span class="inline-block px-2 py-1 text-xs font-semibold rounded-full {{ $statusColors[$order->status] ?? 'bg-gray-100 text-gray-600' }}">
                             {{ $statusLabels[$order->status] ?? $order->status }}
                         </span>
+                        <div class="mt-1">
+                            @if($order->isCod())
+                            <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded-md bg-amber-100 text-amber-800">
+                                💵 COD
+                            </span>
+                            @else
+                            <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded-md bg-blue-100 text-blue-800">
+                                💳 {{ strtoupper($order->payment_method ?? 'Midtrans') }}
+                            </span>
+                            @endif
+                        </div>
                     </td>
                     <td class="px-4 py-3">
                         <span class="text-gray-600 text-xs">{{ $order->created_at->format('d M Y, H:i') }}</span>

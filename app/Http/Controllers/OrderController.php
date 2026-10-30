@@ -129,7 +129,7 @@ class OrderController extends Controller
     }
 
     /**
-     * Buat order dan dapatkan snap token
+     * Buat order dan dapatkan snap token (atau konfirmasi COD)
      *
      * BUG #2 FIX: item_details harus mencakup tax & shipping agar sum == gross_amount
      * BUG #4 FIX: Idempotency – cek apakah sudah ada order pending dengan snap_token valid
@@ -143,8 +143,11 @@ class OrderController extends Controller
             'customer_address'     => 'required|string|max:500',
             'customer_city'        => 'required|string|max:100',
             'customer_postal_code' => 'required|string|max:10',
+            'payment_method'       => 'nullable|string|in:midtrans,cod',
             'notes'                => 'nullable|string|max:500',
         ]);
+
+        $paymentMethod = $validated['payment_method'] ?? 'midtrans';
 
         $cart = session()->get('cart', []);
 
@@ -155,6 +158,91 @@ class OrderController extends Controller
             ], 400);
         }
 
+        // =====================================================================
+        // ALUR CASH ON DELIVERY (COD)
+        // =====================================================================
+        if ($paymentMethod === 'cod') {
+            try {
+                DB::beginTransaction();
+
+                $subtotal     = collect($cart)->sum('subtotal');
+                $tax          = round($subtotal * 0.1);
+                $shippingCost = 25000;
+                $totalAmount  = $subtotal + $tax + $shippingCost;
+
+                // Buat order COD
+                $order = Order::create([
+                    'order_number'         => Order::generateOrderNumber(),
+                    'user_id'              => auth()->id(),
+                    'customer_name'        => $validated['customer_name'],
+                    'customer_email'       => $validated['customer_email'],
+                    'customer_phone'       => $validated['customer_phone'],
+                    'customer_address'     => $validated['customer_address'],
+                    'customer_city'        => $validated['customer_city'],
+                    'customer_postal_code' => $validated['customer_postal_code'],
+                    'subtotal'             => $subtotal,
+                    'tax'                  => $tax,
+                    'shipping_cost'        => $shippingCost,
+                    'total_amount'         => $totalAmount,
+                    'status'               => 'pending',
+                    'payment_method'       => 'cod',
+                    'notes'                => $validated['notes'] ?? null,
+                ]);
+
+                // Buat order items & kurangi stok katalog untuk COD
+                foreach ($cart as $cartItem) {
+                    OrderItem::create([
+                        'order_id'      => $order->id,
+                        'catalog_id'    => $cartItem['catalog_id'],
+                        'product_name'  => $cartItem['product_name'],
+                        'product_price' => $cartItem['product_price'],
+                        'quantity'      => $cartItem['quantity'],
+                        'subtotal'      => $cartItem['subtotal'],
+                    ]);
+
+                    $catalog = Catalog::find($cartItem['catalog_id']);
+                    if ($catalog && $catalog->stock > 0) {
+                        $catalog->decrement('stock', $cartItem['quantity']);
+                    }
+                }
+
+                DB::commit();
+
+                // Bersihkan session cart & idempotency keys
+                session()->forget(['cart', 'pending_order_id', 'pending_cart_hash']);
+
+                Log::info('COD Order Created Successfully', [
+                    'order_id'     => $order->id,
+                    'order_number' => $order->order_number,
+                    'customer'     => $order->customer_email,
+                    'total'        => $order->total_amount,
+                ]);
+
+                return response()->json([
+                    'success'        => true,
+                    'payment_method' => 'cod',
+                    'order_id'       => $order->id,
+                    'redirect_url'   => route('orders.finish', $order->id),
+                    'message'        => 'Pesanan COD berhasil dibuat!',
+                ]);
+
+            } catch (\Exception $e) {
+                DB::rollBack();
+
+                Log::error('Create COD Order Error', [
+                    'error'          => $e->getMessage(),
+                    'customer_email' => $validated['customer_email'],
+                ]);
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gagal membuat pesanan COD: ' . $e->getMessage(),
+                ], 500);
+            }
+        }
+
+        // =====================================================================
+        // ALUR MIDTRANS (ONLINE PAYMENT)
         // =====================================================================
         // BUG #4 FIX – IDEMPOTENCY GUARD
         // Cek apakah sudah ada order pending dengan snap_token untuk cart ini
@@ -178,9 +266,10 @@ class OrderController extends Controller
                 ]);
 
                 return response()->json([
-                    'success'    => true,
-                    'snap_token' => $existingOrder->snap_token,
-                    'order_id'   => $existingOrder->id,
+                    'success'        => true,
+                    'payment_method' => 'midtrans',
+                    'snap_token'     => $existingOrder->snap_token,
+                    'order_id'       => $existingOrder->id,
                 ]);
             }
         }
@@ -209,6 +298,7 @@ class OrderController extends Controller
                 'shipping_cost'        => $shippingCost,
                 'total_amount'         => $totalAmount,
                 'status'               => 'pending',
+                'payment_method'       => 'midtrans',
                 'notes'                => $validated['notes'],
             ]);
 
@@ -297,9 +387,10 @@ class OrderController extends Controller
             session()->put('pending_cart_hash', $cartHash);
 
             return response()->json([
-                'success'    => true,
-                'snap_token' => $snapResponse['snap_token'],
-                'order_id'   => $order->id,
+                'success'        => true,
+                'payment_method' => 'midtrans',
+                'snap_token'     => $snapResponse['snap_token'],
+                'order_id'       => $order->id,
             ]);
 
         } catch (\Exception $e) {
@@ -326,6 +417,12 @@ class OrderController extends Controller
     public function finish($orderId)
     {
         $order = Order::findOrFail($orderId);
+
+        // Jika pesanan menggunakan metode COD, langsung tampilkan halaman finish
+        if ($order->isCod()) {
+            session()->forget(['cart', 'pending_order_id', 'pending_cart_hash']);
+            return view('orders.finish', compact('order'));
+        }
 
         // Aktif cek & update status dari Midtrans jika order masih pending
         if ($order->status === 'pending') {
@@ -388,6 +485,10 @@ class OrderController extends Controller
     {
         $order = Order::findOrFail($orderId);
 
+        if ($order->isCod()) {
+            return redirect()->route('orders.show', $order->id);
+        }
+
         return view('orders.unfinish', compact('order'));
     }
 
@@ -398,6 +499,10 @@ class OrderController extends Controller
     {
         $order = Order::findOrFail($orderId);
 
+        if ($order->isCod()) {
+            return redirect()->route('orders.show', $order->id);
+        }
+
         return view('orders.error', compact('order'));
     }
 
@@ -406,8 +511,216 @@ class OrderController extends Controller
      */
     public function show($orderId): View
     {
-        $order = Order::with('items.catalog')->findOrFail($orderId);
+        $order = Order::with(['items.catalog', 'trackings'])->findOrFail($orderId);
 
         return view('orders.show', compact('order'));
+    }
+
+    /**
+     * Form pelacakan pesanan publik (seperti Shopee Tracking)
+     * Otomatis memuat pesanan milik akun user jika sedang login tanpa perlu input manual.
+     */
+    public function trackForm(Request $request): View
+    {
+        $order = null;
+        $search = trim($request->query('q', ''));
+        $myOrders = collect();
+
+        if (auth()->check()) {
+            $myOrders = Order::with(['items.catalog', 'trackings'])
+                ->where('user_id', auth()->id())
+                ->latest()
+                ->get();
+        }
+
+        if (!empty($search)) {
+            $order = Order::with(['items.catalog', 'trackings'])
+                ->where(function ($q) use ($search) {
+                    $q->where('order_number', $search)
+                      ->orWhere('tracking_number', $search);
+                })
+                ->first();
+        } elseif (auth()->check() && $myOrders->isNotEmpty()) {
+            // Otomatis tampilkan pesanan aktif yang sedang dikirim atau dikemas,
+            // atau pesanan paling baru milik akun user ini
+            $order = $myOrders->first(function ($o) {
+                return in_array($o->tracking_status, ['shipped', 'in_transit', 'processing']);
+            }) ?? $myOrders->first();
+
+            if ($order) {
+                $search = $order->order_number;
+            }
+        }
+
+        return view('orders.track', compact('order', 'search', 'myOrders'));
+    }
+
+    /**
+     * Submit pencarian pelacakan pesanan
+     */
+    public function trackSearch(Request $request)
+    {
+        $request->validate([
+            'search' => 'required|string|max:100',
+        ], [
+            'search.required' => 'Masukkan nomor pesanan atau nomor resi Anda.',
+        ]);
+
+        $search = trim($request->input('search'));
+
+        $order = Order::where('order_number', $search)
+            ->orWhere('tracking_number', $search)
+            ->first();
+
+        if (!$order) {
+            return redirect()
+                ->route('orders.track', ['q' => $search])
+                ->with('error', "Pesanan atau nomor resi \"{$search}\" tidak ditemukan. Pastikan nomor yang dimasukkan sudah benar.");
+        }
+
+        return redirect()->route('orders.track.detail', $order->order_number);
+    }
+
+    /**
+     * Detail pelacakan pesanan berdasarkan order_number
+     */
+    public function trackDetail($orderNumber): View
+    {
+        $order = Order::with(['items.catalog', 'trackings'])
+            ->where('order_number', $orderNumber)
+            ->orWhere('tracking_number', $orderNumber)
+            ->firstOrFail();
+
+        $search = $order->order_number;
+        $myOrders = collect();
+
+        if (auth()->check()) {
+            $myOrders = Order::with(['items.catalog', 'trackings'])
+                ->where('user_id', auth()->id())
+                ->latest()
+                ->get();
+        }
+
+        return view('orders.track', compact('order', 'search', 'myOrders'));
+    }
+
+    /**
+     * Halaman Riwayat Pesanan Saya dengan tab ala Shopee
+     */
+    public function myOrders(Request $request): View
+    {
+        $user = auth()->user();
+        $tab = $request->query('tab', 'all');
+
+        $query = Order::with(['items.catalog', 'trackings'])
+            ->where('user_id', $user->id)
+            ->latest();
+
+        // Filter berdasarkan tab ala Shopee
+        switch ($tab) {
+            case 'unpaid':
+                // Belum Bayar
+                $query->where('status', 'pending')
+                    ->where('payment_method', '!=', 'cod');
+                break;
+
+            case 'processing':
+                // Sedang Dikemas
+                $query->where(function ($q) {
+                    $q->where(function ($sub) {
+                        $sub->whereIn('status', ['paid', 'success'])
+                            ->whereIn('tracking_status', ['pending', 'processing']);
+                    })->orWhere(function ($sub) {
+                        $sub->where('payment_method', 'cod')
+                            ->whereIn('tracking_status', ['pending', 'processing']);
+                    });
+                });
+                break;
+
+            case 'shipped':
+                // Sedang Dikirim
+                $query->whereIn('tracking_status', ['shipped', 'in_transit']);
+                break;
+
+            case 'delivered':
+                // Selesai
+                $query->where('tracking_status', 'delivered');
+                break;
+
+            case 'cancelled':
+                // Dibatalkan
+                $query->where(function ($q) {
+                    $q->whereIn('status', ['cancelled', 'failed'])
+                        ->orWhere('tracking_status', 'cancelled');
+                });
+                break;
+
+            case 'all':
+            default:
+                // Semua
+                break;
+        }
+
+        $orders = $query->paginate(10)->withQueryString();
+
+        // Hitung badge counter untuk masing-masing tab
+        $counts = [
+            'all'        => Order::where('user_id', $user->id)->count(),
+            'unpaid'     => Order::where('user_id', $user->id)->where('status', 'pending')->where('payment_method', '!=', 'cod')->count(),
+            'processing' => Order::where('user_id', $user->id)->where(function ($q) {
+                $q->where(function ($sub) {
+                    $sub->whereIn('status', ['paid', 'success'])
+                        ->whereIn('tracking_status', ['pending', 'processing']);
+                })->orWhere(function ($sub) {
+                    $sub->where('payment_method', 'cod')
+                        ->whereIn('tracking_status', ['pending', 'processing']);
+                });
+            })->count(),
+            'shipped'    => Order::where('user_id', $user->id)->whereIn('tracking_status', ['shipped', 'in_transit'])->count(),
+            'delivered'  => Order::where('user_id', $user->id)->where('tracking_status', 'delivered')->count(),
+            'cancelled'  => Order::where('user_id', $user->id)->where(function ($q) {
+                $q->whereIn('status', ['cancelled', 'failed'])
+                    ->orWhere('tracking_status', 'cancelled');
+            })->count(),
+        ];
+
+        return view('orders.my-orders', compact('orders', 'tab', 'counts'));
+    }
+
+    /**
+     * Konfirmasi pesanan telah diterima oleh pembeli
+     */
+    public function confirmReceived($orderId)
+    {
+        $order = Order::findOrFail($orderId);
+
+        // Pastikan hanya pemilik order atau admin yang bisa konfirmasi
+        if (auth()->id() !== $order->user_id && !auth()->user()->canAccessAdmin()) {
+            abort(403, 'Anda tidak memiliki hak untuk mengonfirmasi pesanan ini.');
+        }
+
+        // Update tracking status ke delivered
+        $order->tracking_status = 'delivered';
+        if (!$order->delivered_at) {
+            $order->delivered_at = now();
+        }
+
+        // Jika metode COD dan status masih pending, ubah jadi paid
+        if ($order->isCod() && $order->status === 'pending') {
+            $order->status = 'paid';
+            $order->paid_at = now();
+        }
+
+        $order->save();
+
+        // Tambah event log
+        $order->addTrackingEvent(
+            status: 'delivered',
+            title: 'Pesanan Diterima oleh Pembeli',
+            description: 'Pembeli telah mengonfirmasi bahwa seluruh produk dalam pesanan telah diterima dengan baik.',
+            location: $order->customer_city
+        );
+
+        return redirect()->back()->with('success', 'Terima kasih! Pesanan telah Anda konfirmasi diterima.');
     }
 }

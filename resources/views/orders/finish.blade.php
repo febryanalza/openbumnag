@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Pembayaran Berhasil')
-@section('description', 'Pesanan Anda telah berhasil dibayar')
+@section('title', $order->isCod() ? 'Pesanan COD Berhasil' : 'Pembayaran Berhasil')
+@section('description', $order->isCod() ? 'Pesanan COD Anda telah berhasil dibuat' : 'Pesanan Anda telah berhasil dibayar')
 
 @section('content')
 <!-- Status Section -->
@@ -9,51 +9,95 @@
     <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Success Card -->
         <div class="bg-white rounded-xl shadow-lg p-8 sm:p-12 text-center">
-            <!-- Success Icon -->
+            <!-- Icon -->
             <div class="flex justify-center mb-6">
+                @if($order->isCod())
+                <div class="relative w-20 h-20 sm:w-24 sm:h-24 bg-amber-100 rounded-full flex items-center justify-center text-4xl shadow-inner">
+                    📦
+                </div>
+                @else
                 <div class="relative w-20 h-20 sm:w-24 sm:h-24 bg-green-100 rounded-full flex items-center justify-center">
                     <svg class="w-10 h-10 sm:w-12 sm:h-12 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                     </svg>
                 </div>
+                @endif
             </div>
 
             <!-- Message -->
+            @if($order->isCod())
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">
+                Pesanan COD Berhasil Dibuat! 📦
+            </h1>
+            <p class="text-base sm:text-lg text-gray-600 mb-8">
+                Terima kasih telah berbelanja. Pesanan Anda telah kami terima dan akan segera disiapkan untuk pengiriman.
+            </p>
+            @else
             <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">
                 Pembayaran Berhasil! 🎉
             </h1>
             <p class="text-base sm:text-lg text-gray-600 mb-8">
                 Terima kasih telah berbelanja. Pesanan Anda sedang diproses.
             </p>
+            @endif
 
             <!-- Order Info -->
             <div class="bg-gray-50 rounded-lg p-6 mb-8 text-left space-y-4">
                 <div class="flex justify-between items-center py-2 border-b border-gray-200">
                     <span class="text-gray-600 font-medium">Nomor Pesanan</span>
-                    <span class="text-gray-900 font-bold">{{ $order->order_number }}</span>
+                    <span class="text-gray-900 font-bold font-mono">{{ $order->order_number }}</span>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                    <span class="text-gray-600 font-medium">Metode Pembayaran</span>
+                    <span class="text-gray-900 font-semibold flex items-center gap-1.5">
+                        @if($order->isCod())
+                            <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+                                💵 Cash on Delivery (COD)
+                            </span>
+                        @else
+                            <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
+                                💳 Midtrans (Online)
+                            </span>
+                        @endif
+                    </span>
                 </div>
                 <div class="flex justify-between items-center py-2 border-b border-gray-200">
                     <span class="text-gray-600 font-medium">Status</span>
-                    {{-- BUG #3 FIX: Status badge diperbarui via JS polling jika masih pending --}}
-                    <span id="order-status-badge" class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-semibold">
+                    <span id="order-status-badge" class="px-3 py-1 bg-{{ $order->isCod() ? 'amber' : 'green' }}-100 text-{{ $order->isCod() ? 'amber' : 'green' }}-700 rounded-full text-sm font-semibold">
                         {{ $order->status_badge['label'] }}
                     </span>
                 </div>
                 <div class="flex justify-between items-center py-2 border-b border-gray-200">
-                    <span class="text-gray-600 font-medium">Total Pembayaran</span>
+                    <span class="text-gray-600 font-medium">{{ $order->isCod() ? 'Tagihan Tunai ke Kurir' : 'Total Pembayaran' }}</span>
                     <span class="text-primary font-bold text-lg">
                         Rp {{ number_format($order->total_amount, 0, ',', '.') }}
                     </span>
                 </div>
                 <div class="flex justify-between items-center py-2">
-                    <span class="text-gray-600 font-medium">Tanggal Pembayaran</span>
+                    <span class="text-gray-600 font-medium">{{ $order->isCod() ? 'Tanggal Pemesanan' : 'Tanggal Pembayaran' }}</span>
                     <span class="text-gray-900">
-                        {{ $order->paid_at ? $order->paid_at->format('d M Y H:i') : '-' }}
+                        {{ $order->paid_at ? $order->paid_at->format('d M Y H:i') : $order->created_at->format('d M Y H:i') }}
                     </span>
                 </div>
             </div>
 
             <!-- What Next -->
+            @if($order->isCod())
+            <div class="bg-amber-50 border border-amber-200 rounded-lg p-6 mb-8 text-left">
+                <h3 class="font-bold text-amber-900 mb-3 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-amber-700" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/>
+                        <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7h-3v4h4.5a.5.5 0 00.5-.5V8.5a1.5 1.5 0 00-1.5-1.5z"/>
+                    </svg>
+                    Petunjuk Pembayaran di Tempat (COD)
+                </h3>
+                <ul class="text-sm sm:text-base text-amber-900 space-y-2">
+                    <li>✓ Siapkan uang pas sejumlah <strong>Rp {{ number_format($order->total_amount, 0, ',', '.') }}</strong> saat pesanan tiba.</li>
+                    <li>✓ Kurir akan menghubungi via telepon/WhatsApp sebelum melakukan pengantaran ke alamat Anda.</li>
+                    <li>✓ Silakan periksa paket dan bayarkan uang tunai langsung kepada kurir kami.</li>
+                </ul>
+            </div>
+            @else
             <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-8 text-left">
                 <h3 class="font-bold text-blue-900 mb-3 flex items-center gap-2">
                     <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -67,6 +111,7 @@
                     <li>✓ Anda dapat melacak pesanan di menu "Pesanan Saya"</li>
                 </ul>
             </div>
+            @endif
 
             <!-- Action Buttons -->
             <div class="flex flex-col sm:flex-row gap-3">
@@ -95,13 +140,10 @@
 </section>
 
 {{--
-    BUG #3 FIX – Status Polling Fallback
-    Jika status order masih "pending" saat halaman ini dibuka (bisa terjadi jika
-    controller belum berhasil update karena Midtrans belum mencatat pembayaran),
-    lakukan polling ke checkStatus endpoint. Endpoint checkStatus sudah diperbaiki
-    agar juga meng-update status di database, bukan hanya membaca.
+    BUG #3 FIX – Status Polling Fallback (Hanya untuk Midtrans Online Payment)
+    Untuk pesanan COD tidak perlu polling ke Midtrans
 --}}
-@if($order->status === 'pending')
+@if($order->status === 'pending' && !$order->isCod())
 <script>
 (function() {
     const orderId     = {{ $order->id }};
@@ -156,7 +198,7 @@
         });
     }
 
-    // Mulai polling setelah 3 detik (beri waktu server untuk memproses update pertama)
+    // Mulai polling setelah 3 detik
     setTimeout(pollStatus, 3000);
 })();
 </script>

@@ -14,6 +14,10 @@ return new class extends Migration
     {
         // Helper function to check if index exists
         $indexExists = function ($table, $indexName) {
+            if (DB::getDriverName() === 'sqlite') {
+                $indexes = DB::select("PRAGMA index_list({$table})");
+                return collect($indexes)->contains('name', $indexName);
+            }
             $indexes = DB::select("SHOW INDEX FROM {$table} WHERE Key_name = ?", [$indexName]);
             return count($indexes) > 0;
         };

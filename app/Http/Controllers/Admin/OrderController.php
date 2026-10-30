@@ -48,6 +48,11 @@ class OrderController extends Controller
             $query->where('status', $request->status);
         }
 
+        // Filter by payment method
+        if ($request->filled('payment_method')) {
+            $query->where('payment_method', $request->payment_method);
+        }
+
         // Filter by search (order number or customer name)
         if ($request->filled('search')) {
             $search = $request->search;
@@ -105,9 +110,9 @@ class OrderController extends Controller
 
         $order->load('items.catalog', 'user');
 
-        // Cek status realtime dari Midtrans jika pending
+        // Cek status realtime dari Midtrans jika pending dan bukan pesanan COD
         $midtransStatus = null;
-        if ($order->status === 'pending' && $order->order_number) {
+        if ($order->status === 'pending' && $order->order_number && !$order->isCod()) {
             $result = $this->midtransService->getTransactionStatus($order->order_number);
             if ($result['success']) {
                 $midtransStatus = $result['data'];
@@ -171,6 +176,127 @@ class OrderController extends Controller
     }
 
     /**
+     * Update status pengiriman & pelacakan ala e-commerce Shopee
+     */
+    public function updateTracking(Request $request, Order $order)
+    {
+        $this->authorize('update', $order);
+
+        $managerUmkmId = $this->getManagerUmkmId();
+        if ($managerUmkmId) {
+            $hasItem = $order->items()->whereHas('catalog', function ($q) use ($managerUmkmId) {
+                $q->where('umkm_id', $managerUmkmId);
+            })->exists();
+
+            if (!$hasItem) {
+                abort(403, 'Anda tidak memiliki akses untuk mengubah pelacakan pesanan ini.');
+            }
+        }
+
+        $validated = $request->validate([
+            'tracking_status' => 'required|in:pending,processing,shipped,in_transit,delivered,cancelled',
+            'courier_name'    => 'nullable|string|max:100',
+            'tracking_number' => 'nullable|string|max:100',
+            'title'           => 'nullable|string|max:255',
+            'description'     => 'nullable|string|max:1000',
+            'location'        => 'nullable|string|max:255',
+        ]);
+
+        $newStatus = $validated['tracking_status'];
+
+        $order->tracking_status = $newStatus;
+        if (!empty($validated['courier_name'])) {
+            $order->courier_name = $validated['courier_name'];
+        }
+        if (!empty($validated['tracking_number'])) {
+            $order->tracking_number = $validated['tracking_number'];
+        }
+
+        if ($newStatus === 'shipped' && !$order->shipped_at) {
+            $order->shipped_at = now();
+        }
+
+        if ($newStatus === 'delivered' && !$order->delivered_at) {
+            $order->delivered_at = now();
+            if ($order->isCod() && $order->status === 'pending') {
+                $order->status = 'paid';
+                $order->paid_at = now();
+            }
+        }
+
+        $order->save();
+
+        $defaultTitles = [
+            'pending'    => 'Pesanan Menunggu Diproses',
+            'processing' => 'Pesanan Sedang Dikemas',
+            'shipped'    => 'Pesanan Telah Diserahkan ke Kurir',
+            'in_transit' => 'Pesanan Sedang Dalam Perjalanan',
+            'delivered'  => 'Pesanan Telah Sampai di Tujuan',
+            'cancelled'  => 'Pengiriman Dibatalkan',
+        ];
+
+        $courierDisplay = $order->courier_name ?: 'Kurir Rekanan';
+        $defaultDescriptions = [
+            'pending'    => 'Pesanan menunggu diproses oleh penjual.',
+            'processing' => 'Penjual sedang menyiapkan dan mengemas barang belanjaan Anda.',
+            'shipped'    => "Paket telah diserahkan kepada {$courierDisplay}" . ($order->tracking_number ? " dengan nomor resi {$order->tracking_number}" : '') . '.',
+            'in_transit' => 'Paket sedang bergerak menuju alamat penerima.',
+            'delivered'  => 'Paket telah sampai di alamat tujuan dan diterima dengan baik.',
+            'cancelled'  => 'Proses pengiriman pesanan telah dibatalkan.',
+        ];
+
+        $title = !empty($validated['title']) ? $validated['title'] : ($defaultTitles[$newStatus] ?? 'Status Pengiriman Diperbarui');
+        $desc = !empty($validated['description']) ? $validated['description'] : ($defaultDescriptions[$newStatus] ?? null);
+
+        $order->addTrackingEvent(
+            status: $newStatus,
+            title: $title,
+            description: $desc,
+            location: $validated['location'] ?? ($newStatus === 'processing' ? 'Gudang BUMNag Batu Hampar' : null)
+        );
+
+        return redirect()
+            ->route('admin.orders.show', $order)
+            ->with('success', "Status pengiriman berhasil diperbarui.");
+    }
+
+    /**
+     * Tambahkan catatan / checkpoint perjalanan paket manual
+     */
+    public function addTrackingEvent(Request $request, Order $order)
+    {
+        $this->authorize('update', $order);
+
+        $managerUmkmId = $this->getManagerUmkmId();
+        if ($managerUmkmId) {
+            $hasItem = $order->items()->whereHas('catalog', function ($q) use ($managerUmkmId) {
+                $q->where('umkm_id', $managerUmkmId);
+            })->exists();
+
+            if (!$hasItem) {
+                abort(403, 'Anda tidak memiliki akses ke pesanan ini.');
+            }
+        }
+
+        $validated = $request->validate([
+            'title'       => 'required|string|max:255',
+            'description' => 'nullable|string|max:1000',
+            'location'    => 'nullable|string|max:255',
+        ]);
+
+        $order->addTrackingEvent(
+            status: $order->tracking_status ?? 'in_transit',
+            title: $validated['title'],
+            description: $validated['description'] ?? null,
+            location: $validated['location'] ?? null
+        );
+
+        return redirect()
+            ->route('admin.orders.show', $order)
+            ->with('success', 'Riwayat perjalanan paket berhasil ditambahkan.');
+    }
+
+    /**
      * Export orders ke CSV (mengikuti filter yang sama dengan halaman index)
      */
     public function export(Request $request)
@@ -187,6 +313,11 @@ class OrderController extends Controller
         // Filter by status
         if ($request->filled('status')) {
             $query->where('status', $request->status);
+        }
+
+        // Filter by payment method
+        if ($request->filled('payment_method')) {
+            $query->where('payment_method', $request->payment_method);
         }
 
         // Filter by search (order number or customer name/email)
@@ -227,10 +358,11 @@ class OrderController extends Controller
 
             // Tulis info filter aktif sebagai komentar di baris pertama
             $filterInfo = [];
-            if ($request->filled('search'))    $filterInfo[] = 'Pencarian: ' . $request->search;
-            if ($request->filled('status'))    $filterInfo[] = 'Status: ' . $request->status;
-            if ($request->filled('date_from')) $filterInfo[] = 'Dari: ' . $request->date_from;
-            if ($request->filled('date_to'))   $filterInfo[] = 'Sampai: ' . $request->date_to;
+            if ($request->filled('search'))         $filterInfo[] = 'Pencarian: ' . $request->search;
+            if ($request->filled('status'))         $filterInfo[] = 'Status: ' . $request->status;
+            if ($request->filled('payment_method'))  $filterInfo[] = 'Metode: ' . strtoupper($request->payment_method);
+            if ($request->filled('date_from'))      $filterInfo[] = 'Dari: ' . $request->date_from;
+            if ($request->filled('date_to'))        $filterInfo[] = 'Sampai: ' . $request->date_to;
             if (!empty($filterInfo)) {
                 fputcsv($file, ['Filter Aktif: ' . implode(' | ', $filterInfo)]);
             }
@@ -241,7 +373,7 @@ class OrderController extends Controller
             fputcsv($file, [
                 'No. Pesanan', 'Nama Pelanggan', 'Email', 'Telepon',
                 'Kota', 'Subtotal', 'Pajak', 'Ongkir', 'Total',
-                'Status', 'Tanggal',
+                'Metode Pembayaran', 'Status', 'Tanggal',
             ]);
 
             foreach ($orders as $order) {
@@ -255,6 +387,7 @@ class OrderController extends Controller
                     $order->tax,
                     $order->shipping_cost,
                     $order->total_amount,
+                    $order->isCod() ? 'COD (Bayar di Tempat)' : strtoupper($order->payment_method ?? 'Midtrans'),
                     $order->status,
                     $order->created_at->format('Y-m-d H:i:s'),
                 ]);

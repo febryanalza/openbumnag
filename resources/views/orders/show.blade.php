@@ -21,6 +21,9 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
             <!-- Main Content -->
             <div class="lg:col-span-2">
+                {{-- Tracking Card Ala Shopee --}}
+                @include('orders.partials.tracking_card', ['order' => $order])
+
                 <!-- Order Header -->
                 <div class="bg-white rounded-lg shadow-md p-6 sm:p-8 mb-6">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-6 border-b border-gray-200">
@@ -28,8 +31,17 @@
                             <p class="text-sm text-gray-600 mb-1">Nomor Pesanan</p>
                             <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">{{ $order->order_number }}</h1>
                         </div>
-                        <div class="flex items-center gap-3">
-                            <span class="px-4 py-2 bg-{{ $order->status_badge['color'] }}-100 text-{{ $order->status_badge['color'] }}-700 rounded-full font-semibold">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            @if($order->isCod())
+                            <span class="px-3 py-1 bg-amber-100 text-amber-800 rounded-full font-semibold text-xs">
+                                💵 Cash on Delivery (COD)
+                            </span>
+                            @else
+                            <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full font-semibold text-xs">
+                                💳 {{ strtoupper($order->payment_method ?? 'Midtrans') }}
+                            </span>
+                            @endif
+                            <span class="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full font-semibold text-xs">
                                 {{ $order->status_badge['label'] }}
                             </span>
                         </div>
@@ -170,10 +182,30 @@
                     </div>
 
                     <!-- Payment Status -->
-                    <div class="bg-blue-50 rounded-lg p-4 mb-4">
-                        <p class="text-xs text-blue-600 mb-1 font-semibold">STATUS PEMBAYARAN</p>
-                        <p class="text-sm font-bold text-blue-900">{{ $order->status_badge['label'] }}</p>
+                    <div class="bg-gray-50 rounded-lg p-4 mb-4 border border-gray-100">
+                        <p class="text-xs text-gray-500 mb-1 font-semibold uppercase">Status Pesanan</p>
+                        <p class="text-sm font-bold text-gray-900">{{ $order->status_badge['label'] }}</p>
                     </div>
+
+                    <!-- Payment Method Info -->
+                    @if($order->isCod())
+                    <div class="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-4">
+                        <p class="text-xs text-amber-700 mb-1 font-semibold uppercase">Metode Pembayaran</p>
+                        <p class="text-sm font-bold text-amber-900 flex items-center gap-1.5">
+                            💵 Bayar di Tempat (COD)
+                        </p>
+                        <p class="text-xs text-amber-800 mt-2 leading-relaxed">
+                            Mohon siapkan uang tunai pas sebesar <strong>Rp {{ number_format($order->total_amount, 0, ',', '.') }}</strong> saat kurir mengantarkan pesanan ke alamat Anda.
+                        </p>
+                    </div>
+                    @else
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+                        <p class="text-xs text-blue-600 mb-1 font-semibold uppercase">Metode Pembayaran</p>
+                        <p class="text-sm font-bold text-blue-900 flex items-center gap-1.5">
+                            💳 Pembayaran Online ({{ strtoupper($order->payment_method ?? 'Midtrans') }})
+                        </p>
+                    </div>
+                    @endif
 
                     @if($order->transaction_id)
                     <div class="bg-gray-50 rounded-lg p-4 mb-4">

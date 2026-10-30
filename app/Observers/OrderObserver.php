@@ -8,6 +8,23 @@ use Illuminate\Support\Facades\Log;
 class OrderObserver
 {
     /**
+     * Handle the Order "created" event.
+     */
+    public function created(Order $order): void
+    {
+        $desc = $order->isCod()
+            ? 'Pesanan berhasil dibuat dengan metode Bayar di Tempat (COD). Menunggu verifikasi toko.'
+            : 'Pesanan berhasil dibuat. Silakan selesaikan pembayaran.';
+
+        $order->addTrackingEvent(
+            status: 'pending',
+            title: 'Pesanan Dibuat',
+            description: $desc,
+            location: $order->customer_city
+        );
+    }
+
+    /**
      * Handle the Order "updated" event.
      */
     public function updated(Order $order): void
@@ -27,14 +44,49 @@ class OrderObserver
                 'updated_at' => now(),
             ]);
 
-            // Jika pembayaran berhasil, kurangi stock
-            if ($newStatus === 'success' && $previousStatus === 'pending') {
-                $this->decrementProductStock($order);
+            // Jika status berubah ke success / paid
+            if (in_array($newStatus, ['success', 'paid']) && $previousStatus === 'pending') {
+                // Catat riwayat tracking
+                $order->addTrackingEvent(
+                    status: 'processing',
+                    title: 'Pembayaran Berhasil Dikonfirmasi',
+                    description: 'Pembayaran telah diterima. Penjual sedang menyiapkan dan mengemas pesanan.',
+                    location: 'BUMNag Batu Hampar'
+                );
+
+                if ($order->tracking_status === 'pending') {
+                    $order->updateQuietly(['tracking_status' => 'processing']);
+                }
+
+                // Untuk non-COD (seperti Midtrans), kurangi stok saat pembayaran sukses
+                if (!$order->isCod()) {
+                    $this->decrementProductStock($order);
+                }
                 $this->sendOrderConfirmationEmail($order);
             }
 
+            // Jika status dibatalkan
+            if (in_array($newStatus, ['cancelled', 'failed'])) {
+                $order->addTrackingEvent(
+                    status: 'cancelled',
+                    title: 'Pesanan Dibatalkan',
+                    description: 'Pesanan telah dibatalkan.',
+                    location: null
+                );
+                $order->updateQuietly(['tracking_status' => 'cancelled']);
+            }
+
             // Jika pembayaran dibatalkan/gagal, kembalikan stock jika sudah dikurangi sebelumnya
-            if (in_array($newStatus, ['cancelled', 'failed', 'refunded']) && in_array($previousStatus, ['success', 'paid'])) {
+            $shouldRestoreStock = false;
+            if (in_array($newStatus, ['cancelled', 'failed', 'refunded'])) {
+                if ($order->isCod() && in_array($previousStatus, ['pending', 'paid', 'success'])) {
+                    $shouldRestoreStock = true;
+                } elseif (!$order->isCod() && in_array($previousStatus, ['success', 'paid'])) {
+                    $shouldRestoreStock = true;
+                }
+            }
+
+            if ($shouldRestoreStock) {
                 $this->restoreProductStock($order);
                 $this->sendOrderCancellationEmail($order);
             }

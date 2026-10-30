@@ -100,6 +100,8 @@ Route::middleware(['web', 'admin.access'])->prefix('admin')->name('admin.')->gro
         Route::get('/export', [OrderController::class, 'export'])->name('export');
         Route::get('/{order}', [OrderController::class, 'show'])->name('show');
         Route::patch('/{order}/status', [OrderController::class, 'updateStatus'])->name('update-status');
+        Route::patch('/{order}/tracking', [OrderController::class, 'updateTracking'])->name('update-tracking');
+        Route::post('/{order}/tracking/event', [OrderController::class, 'addTrackingEvent'])->name('add-tracking-event');
     });
     
     // UMKM Management (requires permission)
