@@ -139,4 +139,44 @@ class User extends Authenticatable
             ->orWhere('submitted_by', $this->id)
             ->first();
     }
+
+    /**
+     * Cek apakah user memiliki toko/UMKM atau terafiliasi dengan toko tertentu yang aktif.
+     */
+    public function sellerUmkm(): ?Umkm
+    {
+        $umkm = Umkm::where(function($q) {
+                $q->where('manager_id', $this->id)
+                  ->orWhere('submitted_by', $this->id);
+            })
+            ->where(function($q) {
+                $q->where('status', Umkm::STATUS_ACTIVE)
+                  ->orWhere('is_active', true);
+            })
+            ->first();
+
+        if ($umkm) {
+            return $umkm;
+        }
+
+        // Jika super_admin atau admin, fallback ke UMKM aktif untuk kemudahan preview/manajemen toko
+        if ($this->hasAnyRole(['super_admin', 'admin'])) {
+            return Umkm::where('status', Umkm::STATUS_ACTIVE)->first() ?? Umkm::first();
+        }
+
+        if ($this->hasRole('manager')) {
+            return Umkm::where('manager_id', $this->id)->first() 
+                ?? Umkm::where('submitted_by', $this->id)->first();
+        }
+
+        return null;
+    }
+
+    /**
+     * Cek apakah user berhak mengakses portal/halaman penjual
+     */
+    public function isSeller(): bool
+    {
+        return $this->sellerUmkm() !== null;
+    }
 }

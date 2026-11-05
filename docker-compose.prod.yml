@@ -1,0 +1,113 @@
+version: '3.8'
+
+services:
+  # 1. Service PHP-FPM (Production)
+  app:
+    image: php:8.1-fpm
+    container_name: bumnag-app-prod
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ./app:/var/www/app
+      - ./bootstrap:/var/www/bootstrap
+      - ./config:/var/www/config
+      - ./database:/var/www/database
+      - ./public:/var/www/public
+      - ./resources:/var/www/resources
+      - ./routes:/var/www/routes
+      - ./storage:/var/www/storage
+      - ./vendor:/var/www/vendor
+      - ./composer.json:/var/www/composer.json
+      - ./composer.lock:/var/www/composer.lock
+      - ./artisan:/var/www/artisan
+      - ./public/storage:/var/www/public/storage:ro
+    environment:
+      APP_ENV: production
+      APP_DEBUG: 'false'
+    command: >
+      sh -c "docker-php-ext-install pdo pdo_mysql && 
+             docker-php-ext-install gd zip curl && 
+             php-fpm"
+    networks:
+      - bumnag-network
+    user: "1000:1000"
+
+  # 2. Service Nginx (Production)
+  webserver:
+    image: nginx:alpine
+    container_name: bumnag-webserver-prod
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./public:/var/www/public:ro
+      - ./docker-compose/nginx:/etc/nginx/conf.d/:ro
+      - ./storage/logs/nginx:/var/log/nginx
+    environment:
+      APP_NAME: "BUMNag Lubas Mandiri"
+    networks:
+      - bumnag-network
+    depends_on:
+      - app
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # 3. Service MySQL (Production)
+  db:
+    image: mysql:8.0
+    container_name: bumnag-db-prod
+    restart: unless-stopped
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-bumnag}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root}
+      MYSQL_USER: ${DB_USERNAME:-bumnag}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-root}
+      MYSQL_ROOT_HOST: '%'
+    volumes:
+      - dbdata-prod:/var/lib/mysql
+      - ./storage/logs/mysql:/var/log/mysql
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    networks:
+      - bumnag-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 4. Service PHP Scheduler (untuk queue dan scheduled tasks)
+  scheduler:
+    image: php:8.1-fpm
+    container_name: bumnag-scheduler-prod
+    working_dir: /var/www
+    restart: unless-stopped
+    volumes:
+      - ./app:/var/www/app
+      - ./bootstrap:/var/www/bootstrap
+      - ./config:/var/www/config
+      - ./database:/var/www/database
+      - ./routes:/var/www/routes
+      - ./storage:/var/www/storage
+      - ./vendor:/var/www/vendor
+      - ./artisan:/var/www/artisan
+    command: >
+      sh -c "docker-php-ext-install pdo pdo_mysql && 
+             while true; do php /var/www/artisan schedule:run >> /var/www/storage/logs/scheduler.log 2>&1; sleep 60; done"
+    networks:
+      - bumnag-network
+    depends_on:
+      - db
+
+networks:
+  bumnag-network:
+    driver: bridge
+
+volumes:
+  dbdata-prod:
+    driver: local

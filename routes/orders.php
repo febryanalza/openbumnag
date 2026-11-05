@@ -12,9 +12,14 @@ Route::prefix('order')->name('orders.')->group(function () {
     Route::post('/update-cart', [OrderController::class, 'updateCart'])->name('update-cart');
     Route::delete('/remove-from-cart/{cartKey}', [OrderController::class, 'removeFromCart'])->name('remove-from-cart');
 
+    // --- Public tracking route (HARUS sebelum wildcard) ---
+    Route::get('/track/{orderNumber?}', [OrderController::class, 'trackOrder'])->name('track');
+
     // --- Protected routes (HARUS sebelum wildcard /{orderId}) ---
     // Route statis spesifik harus didefinisikan SEBELUM wildcard agar tidak tertangkap duluan
     Route::middleware('auth')->group(function () {
+        Route::get('/my-orders', [OrderController::class, 'myOrders'])->name('my-orders');
+        Route::post('/my-orders/{order}/confirm-received', [OrderController::class, 'confirmReceived'])->name('confirm-received');
         Route::get('/checkout', [OrderController::class, 'checkout'])->name('checkout');
         Route::post('/create', [OrderController::class, 'createOrder'])->name('create');
     });

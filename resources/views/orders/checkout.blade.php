@@ -96,9 +96,47 @@
                             4. Metode Pembayaran
                         </h2>
 
-                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm">
-                            <p class="text-blue-700 font-medium">💳 Pembayaran melalui Midtrans</p>
-                            <p class="text-blue-600 text-xs mt-1">Anda akan dialihkan ke halaman pembayaran Midtrans setelah mengklik tombol "Bayar Sekarang"</p>
+                        <div class="space-y-3">
+                            <!-- Online Payment (Midtrans) -->
+                            <label id="label-method-midtrans" class="payment-method-card relative flex items-start p-4 rounded-xl border-2 border-primary bg-primary-50/20 cursor-pointer transition-all hover:bg-primary-50/30">
+                                <input type="radio" name="payment_method" value="midtrans" checked class="mt-1 text-primary focus:ring-primary h-4 w-4">
+                                <div class="ml-3 flex-1">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm font-bold text-gray-900 flex items-center gap-2">
+                                            💳 Pembayaran Online (Midtrans)
+                                        </span>
+                                        <span class="text-[10px] font-bold px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full">Otomatis</span>
+                                    </div>
+                                    <p class="text-xs text-gray-600 mt-1">
+                                        QRIS, Transfer Bank / Virtual Account (BCA, Mandiri, BNI, BRI), E-Wallet (GoPay, ShopeePay), dan Kartu Kredit.
+                                    </p>
+                                    <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                                        <span class="px-2 py-0.5 bg-white border border-gray-200 text-[10px] font-semibold text-gray-700 rounded">QRIS</span>
+                                        <span class="px-2 py-0.5 bg-white border border-gray-200 text-[10px] font-semibold text-gray-700 rounded">Virtual Account</span>
+                                        <span class="px-2 py-0.5 bg-white border border-gray-200 text-[10px] font-semibold text-gray-700 rounded">GoPay</span>
+                                        <span class="px-2 py-0.5 bg-white border border-gray-200 text-[10px] font-semibold text-gray-700 rounded">ShopeePay</span>
+                                    </div>
+                                </div>
+                            </label>
+
+                            <!-- Cash on Delivery (COD) -->
+                            <label id="label-method-cod" class="payment-method-card relative flex items-start p-4 rounded-xl border-2 border-gray-200 bg-white cursor-pointer transition-all hover:border-amber-400 hover:bg-amber-50/20">
+                                <input type="radio" name="payment_method" value="cod" class="mt-1 text-amber-600 focus:ring-amber-500 h-4 w-4">
+                                <div class="ml-3 flex-1">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm font-bold text-gray-900 flex items-center gap-2">
+                                            💵 Bayar di Tempat (COD / Cash on Delivery)
+                                        </span>
+                                        <span class="text-[10px] font-bold px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-full">Bayar Tunai</span>
+                                    </div>
+                                    <p class="text-xs text-gray-600 mt-1">
+                                        Bayar secara tunai kepada kurir saat pesanan telah sampai di alamat tujuan Anda.
+                                    </p>
+                                    <div class="mt-2 p-2.5 bg-amber-50/70 border border-amber-200 rounded-lg text-[11px] text-amber-900">
+                                        💡 <strong>Tips:</strong> Mohon siapkan uang tunai pas sebesar <strong>Rp {{ number_format($total, 0, ',', '.') }}</strong> saat kurir mengantar barang.
+                                    </div>
+                                </div>
+                            </label>
                         </div>
                     </div>
                 </form>
@@ -167,27 +205,54 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    const form     = document.getElementById('checkout-form');
-    const payButton = document.getElementById('pay-button');
+    const form          = document.getElementById('checkout-form');
+    const payButton     = document.getElementById('pay-button');
+    const methodRadios  = document.querySelectorAll('input[name="payment_method"]');
+    const cardMidtrans  = document.getElementById('label-method-midtrans');
+    const cardCod       = document.getElementById('label-method-cod');
+
+    function updatePaymentMethodUI() {
+        const selected = document.querySelector('input[name="payment_method"]:checked')?.value || 'midtrans';
+        if (selected === 'cod') {
+            if (cardCod) {
+                cardCod.className = 'payment-method-card relative flex items-start p-4 rounded-xl border-2 border-amber-500 bg-amber-50/30 shadow-sm cursor-pointer transition-all';
+            }
+            if (cardMidtrans) {
+                cardMidtrans.className = 'payment-method-card relative flex items-start p-4 rounded-xl border-2 border-gray-200 bg-white cursor-pointer transition-all hover:bg-gray-50';
+            }
+            payButton.textContent = 'Buat Pesanan (Bayar di Tempat)';
+        } else {
+            if (cardMidtrans) {
+                cardMidtrans.className = 'payment-method-card relative flex items-start p-4 rounded-xl border-2 border-primary bg-primary-50/20 shadow-sm cursor-pointer transition-all';
+            }
+            if (cardCod) {
+                cardCod.className = 'payment-method-card relative flex items-start p-4 rounded-xl border-2 border-gray-200 bg-white cursor-pointer transition-all hover:border-amber-400 hover:bg-amber-50/20';
+            }
+            payButton.textContent = 'Bayar Sekarang';
+        }
+    }
+
+    methodRadios.forEach(radio => {
+        radio.addEventListener('change', updatePaymentMethodUI);
+    });
+    updatePaymentMethodUI();
 
     // =========================================================================
-    // BUG #4 FIX – IDEMPOTENCY GUARD (Frontend)
-    // Simpan snap_token & order_id setelah order pertama kali dibuat.
-    // Jika user klik lagi, langsung panggil snap.pay() dengan token yang sudah ada.
+    // IDEMPOTENCY GUARD & COD / MIDTRANS HANDLING
     // =========================================================================
     let currentSnapToken  = null;
     let currentOrderId    = null;
-    let isRequestInFlight = false; // Guard untuk mencegah request ganda simultan
+    let isRequestInFlight = false;
 
     payButton.addEventListener('click', async function(e) {
         e.preventDefault();
 
-        // Cegah klik ganda saat request sedang berjalan
         if (isRequestInFlight) return;
 
-        // Jika sudah ada snap token (order sudah dibuat sebelumnya),
-        // langsung buka kembali popup Midtrans tanpa membuat order baru
-        if (currentSnapToken && currentOrderId) {
+        const selectedMethod = document.querySelector('input[name="payment_method"]:checked')?.value || 'midtrans';
+
+        // Jika online payment dan sudah ada snap token yang aktif, buka kembali popup Midtrans
+        if (selectedMethod === 'midtrans' && currentSnapToken && currentOrderId) {
             openSnapPayment(currentSnapToken, currentOrderId);
             return;
         }
@@ -200,22 +265,29 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Set flag dan disable button
         isRequestInFlight = true;
-        payButton.disabled     = true;
-        payButton.textContent  = 'Memproses...';
+        payButton.disabled = true;
+        payButton.textContent = selectedMethod === 'cod' ? 'Membuat Pesanan COD...' : 'Memproses Pembayaran...';
 
         try {
             // Get form data
             const formData = new FormData(form);
             const data = Object.fromEntries(formData);
 
-            // Create order (backend juga memiliki idempotency guard)
+            // Create order (backend OrderController@createOrder)
             const response = await axios.post('{{ route("orders.create") }}', data);
 
             if (response.data.success) {
-                // Simpan token dan order_id untuk idempotency
+                // Skenario 1: Pesanan COD (Bayar di Tempat)
+                if (response.data.is_cod) {
+                    payButton.disabled = true;
+                    payButton.textContent = 'Pesanan Berhasil! Mengalihkan...';
+                    window.location.href = response.data.redirect_url;
+                    return;
+                }
+
+                // Skenario 2: Pesanan Online (Midtrans)
                 currentSnapToken = response.data.snap_token;
                 currentOrderId   = response.data.order_id;
-
                 openSnapPayment(currentSnapToken, currentOrderId);
             } else {
                 alert('Error: ' + response.data.message);
@@ -233,27 +305,21 @@ document.addEventListener('DOMContentLoaded', function() {
     function openSnapPayment(snapToken, orderId) {
         snap.pay(snapToken, {
             onSuccess: function(result) {
-                // Payment success – redirect ke finish page
                 payButton.disabled    = true;
                 payButton.textContent = 'Mengarahkan...';
                 window.location.href = `{{ route('orders.finish', '') }}/${orderId}`;
             },
             onPending: function(result) {
-                // Payment pending – redirect ke unfinish page
                 payButton.disabled    = true;
                 payButton.textContent = 'Mengarahkan...';
                 window.location.href = `{{ route('orders.unfinish', '') }}/${orderId}`;
             },
             onError: function(result) {
-                // Payment error – redirect ke error page
                 payButton.disabled    = true;
                 payButton.textContent = 'Mengarahkan...';
                 window.location.href = `{{ route('orders.error', '') }}/${orderId}`;
             },
             onClose: function() {
-                // User menutup popup tanpa bayar
-                // Re-enable button agar bisa buka kembali popup
-                // Snap token tetap tersimpan – tidak perlu buat order baru
                 payButton.disabled    = false;
                 payButton.textContent = 'Lanjutkan Pembayaran';
             }
@@ -261,9 +327,9 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function resetButton() {
-        payButton.disabled    = false;
-        payButton.textContent = 'Bayar Sekarang';
-        // Reset flag agar bisa buat order baru jika memang error
+        payButton.disabled = false;
+        const selected = document.querySelector('input[name="payment_method"]:checked')?.value || 'midtrans';
+        payButton.textContent = selected === 'cod' ? 'Buat Pesanan (Bayar di Tempat)' : 'Bayar Sekarang';
         currentSnapToken = null;
         currentOrderId   = null;
     }

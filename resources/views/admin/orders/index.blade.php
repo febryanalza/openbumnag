@@ -162,9 +162,12 @@
                     <td class="px-4 py-3 text-right">
                         <span class="font-bold text-primary">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</span>
                     </td>
-                    <td class="px-4 py-3 text-center">
-                        <span class="inline-block px-2 py-1 text-xs font-semibold rounded-full {{ $statusColors[$order->status] ?? 'bg-gray-100 text-gray-600' }}">
-                            {{ $statusLabels[$order->status] ?? $order->status }}
+                    <td class="px-4 py-3 text-center whitespace-nowrap">
+                        <span class="inline-block px-2.5 py-0.5 text-xs font-bold rounded-full border {{ $order->tracking_badge['badge_class'] ?? 'bg-amber-100 text-amber-800' }}">
+                            {{ $order->tracking_badge['label'] }}
+                        </span>
+                        <span class="block mt-1 text-[10px] text-gray-500 font-semibold">
+                            Bayar: {{ $order->isCod() ? $order->status_badge['label'] : ($statusLabels[$order->status] ?? $order->status) }}
                         </span>
                     </td>
                     <td class="px-4 py-3">

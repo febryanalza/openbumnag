@@ -114,20 +114,44 @@
                             {{-- Admin Panel Link --}}
                             @if(Auth::user()->canAccessAdmin())
                             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-indigo-700 hover:bg-indigo-50 transition-colors">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                                Dashboard Admin
+                                <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                                <span>Dashboard Admin</span>
                             </a>
                             @endif
 
-                            {{-- Daftar UMKM --}}
-                            @if(!Auth::user()->canAccessAdmin())
+                            {{-- Halaman Penjual / Kelola Pesanan Toko (Khusus akun bertoko / terafiliasi toko) --}}
+                            @if(Auth::user()->isSeller())
+                            <a href="{{ route('seller.orders.index') }}" class="flex items-center justify-between px-4 py-2.5 text-sm text-amber-700 hover:bg-amber-50 transition-colors font-medium border-l-2 border-amber-500">
+                                <span class="flex items-center gap-2.5">
+                                    <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                                    </svg>
+                                    <span>Halaman Penjual</span>
+                                </span>
+                                <span class="text-[10px] font-bold px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded">Toko</span>
+                            </a>
+                            @endif
+
+                            <div class="border-t border-gray-100 my-1"></div>
+
+                            {{-- Dashboard Pembelian & Orderan Saya --}}
+                            <a href="{{ route('orders.my-orders') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
+                                <svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                                </svg>
+                                <span>Pesanan Saya</span>
+                            </a>
+
+
+                            {{-- Daftar UMKM (untuk yang belum jadi seller aktif) --}}
+                            @if(!Auth::user()->isSeller())
                                 @php
                                     $hasUmkm = \App\Models\Umkm::where('submitted_by', Auth::id())->orWhere('manager_id', Auth::id())->exists();
                                 @endphp
                                 @if($hasUmkm)
                                 <a href="{{ route('merchant.status') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
                                     <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                                    Status UMKM Saya
+                                    Status Pendaftaran UMKM
                                 </a>
                                 @else
                                 <a href="{{ route('merchant.register') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
@@ -244,10 +268,23 @@
                     <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2.5 rounded-lg text-indigo-700 font-medium text-sm hover:bg-indigo-50 transition-colors">
                         🖥️ Dashboard Admin
                     </a>
-                    @else
+                    @endif
+
+                    @if(Auth::user()->isSeller())
+                    <a href="{{ route('seller.orders.index') }}" class="flex items-center justify-between px-4 py-2.5 rounded-lg text-amber-700 font-medium text-sm hover:bg-amber-50 transition-colors">
+                        <span>🏪 Halaman Penjual (Toko)</span>
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded">Toko</span>
+                    </a>
+                    @endif
+
+                    <a href="{{ route('orders.my-orders') }}" class="block px-4 py-2.5 rounded-lg text-gray-700 font-medium text-sm hover:bg-gray-50 transition-colors">
+                        📦 Pesanan Saya
+                    </a>
+
+                    @if(!Auth::user()->isSeller())
                         @php $hasUmkm = \App\Models\Umkm::where('submitted_by', Auth::id())->orWhere('manager_id', Auth::id())->exists(); @endphp
                         @if($hasUmkm)
-                        <a href="{{ route('merchant.status') }}" class="block px-4 py-2.5 rounded-lg text-gray-700 font-medium text-sm hover:bg-gray-50 transition-colors">🏪 Status UMKM Saya</a>
+                        <a href="{{ route('merchant.status') }}" class="block px-4 py-2.5 rounded-lg text-gray-700 font-medium text-sm hover:bg-gray-50 transition-colors">🏪 Status Pendaftaran UMKM</a>
                         @else
                         <a href="{{ route('merchant.register') }}" class="block px-4 py-2.5 rounded-lg text-gray-700 font-medium text-sm hover:bg-primary-50 hover:text-primary transition-colors">➕ Daftarkan UMKM</a>
                         @endif

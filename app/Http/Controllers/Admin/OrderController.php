@@ -138,23 +138,31 @@ class OrderController extends Controller
         }
 
         $validated = $request->validate([
-            'status' => 'required|in:pending,paid,success,failed,cancelled,refunded',
-            'notes'  => 'nullable|string|max:500',
+            'status'           => 'nullable|in:pending,paid,success,failed,cancelled,refunded',
+            'tracking_status'  => 'nullable|string|in:menunggu konfirmasi,pesanan diterima,pesanan di siapkan,pesanan di antar,pesanan selesai,dibatalkan',
+            'shipping_courier' => 'nullable|string|max:100',
+            'tracking_number'  => 'nullable|string|max:100',
+            'notes'            => 'nullable|string|max:500',
         ]);
 
         $oldStatus = $order->status;
-        $newStatus = $validated['status'];
-
-        // Update status menggunakan method updateStatus (trigger observer)
-        $order->updateStatus($newStatus);
-        
-        // Tambahkan notes admin
-        if ($request->filled('notes')) {
-            $adminNotes = "[Admin] " . $validated['notes'];
-            $order->notes = ($order->notes ? $order->notes . "\n" : '') . $adminNotes;
+        if (!empty($validated['status'])) {
+            $order->updateStatus($validated['status']);
         }
 
-        $order->save();
+        if (!empty($validated['tracking_status'])) {
+            $order->updateTrackingStatus(
+                $validated['tracking_status'],
+                $validated['notes'] ?? null,
+                $validated['shipping_courier'] ?? null,
+                $validated['tracking_number'] ?? null,
+                auth()->user()->name . ' (Admin)'
+            );
+        } elseif ($request->filled('notes')) {
+            $adminNotes = "[Admin] " . $validated['notes'];
+            $order->notes = ($order->notes ? $order->notes . "\n" : '') . $adminNotes;
+            $order->save();
+        }
 
         \Log::info("Admin updated order status", [
             'order_id' => $order->id,

@@ -53,6 +53,62 @@
                     </div>
                 </div>
 
+                <!-- Tracking Status Card -->
+                <div class="bg-white rounded-lg shadow-md p-6 sm:p-8 mb-6 border-l-4 border-primary">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-primary">Status Tracking Pengiriman</span>
+                            <div class="flex items-center gap-3 mt-1">
+                                <span class="px-3 py-1 rounded-full text-xs font-bold border {{ $order->tracking_badge['badge_class'] ?? 'bg-amber-100 text-amber-800' }}">
+                                    {{ $order->tracking_badge['label'] }}
+                                </span>
+                                <span class="text-xs text-gray-500">• Tahap {{ $order->tracking_step }} dari 5</span>
+                            </div>
+                        </div>
+
+                        <a href="{{ route('orders.track', ['order_number' => $order->order_number]) }}" class="inline-flex items-center gap-2 px-4 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs rounded-lg border border-blue-200 transition-colors shadow-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                            Lacak Pesanan Lengkap
+                        </a>
+                    </div>
+
+                    <!-- Stepper Mini -->
+                    @php
+                        $currStep = $order->tracking_step;
+                        $stepsList = [
+                            1 => 'Menunggu Konfirmasi',
+                            2 => 'Pesanan Diterima',
+                            3 => 'Pesanan Disiapkan',
+                            4 => 'Pesanan Diantar',
+                            5 => 'Pesanan Selesai'
+                        ];
+                    @endphp
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-4 pt-4 border-t border-gray-100">
+                        @foreach($stepsList as $num => $title)
+                            @php $isDone = ($currStep >= $num); $isAct = ($currStep === $num); @endphp
+                            <div class="p-2.5 rounded-lg {{ $isAct ? 'bg-primary/10 border border-primary/30' : ($isDone ? 'bg-emerald-50 text-emerald-800' : 'bg-gray-50 text-gray-400') }}">
+                                <span class="text-[10px] font-bold block {{ $isAct ? 'text-primary' : ($isDone ? 'text-emerald-700' : 'text-gray-400') }}">Tahap {{ $num }}</span>
+                                <span class="text-xs font-semibold block leading-tight mt-0.5 {{ $isAct ? 'text-gray-900 font-bold' : '' }}">{{ $title }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    @if($order->shipping_courier || $order->tracking_number)
+                    <div class="mt-4 pt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+                        <div>
+                            <span class="text-gray-500">Ekspedisi:</span>
+                            <span class="font-bold text-gray-800 ml-1">{{ $order->shipping_courier ?: 'Kurir Nagari / Toko' }}</span>
+                        </div>
+                        @if($order->tracking_number)
+                        <div>
+                            <span class="text-gray-500">Resi:</span>
+                            <span class="font-mono font-bold text-blue-900 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 ml-1">{{ $order->tracking_number }}</span>
+                        </div>
+                        @endif
+                    </div>
+                    @endif
+                </div>
+
                 <!-- Customer Info -->
                 <div class="bg-white rounded-lg shadow-md p-6 sm:p-8 mb-6">
                     <h2 class="text-lg font-bold text-gray-900 mb-4">Informasi Pelanggan</h2>
@@ -170,10 +226,31 @@
                     </div>
 
                     <!-- Payment Status -->
+                    @if($order->isCod())
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-4">
+                        <div class="flex items-center justify-between mb-1">
+                            <p class="text-xs text-amber-700 font-bold uppercase tracking-wider">Metode Pembayaran</p>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ $order->isPaid() ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-200 text-amber-900' }}">
+                                {{ $order->status_badge['label'] }}
+                            </span>
+                        </div>
+                        <p class="text-sm font-bold text-gray-900 flex items-center gap-1.5 mt-1">
+                            💵 Bayar di Tempat (COD)
+                        </p>
+                        <p class="text-xs text-amber-900 mt-2 leading-relaxed">
+                            @if($order->isPaid())
+                                <span class="text-emerald-700 font-semibold">✓ Pembayaran COD telah lunas.</span> Uang tunai telah diterima saat serah terima barang.
+                            @else
+                                Mohon siapkan uang tunai pas sebesar <strong>Rp {{ number_format($order->total_amount, 0, ',', '.') }}</strong> untuk diserahkan kepada kurir/penjual saat pesanan tiba.
+                            @endif
+                        </p>
+                    </div>
+                    @else
                     <div class="bg-blue-50 rounded-lg p-4 mb-4">
                         <p class="text-xs text-blue-600 mb-1 font-semibold">STATUS PEMBAYARAN</p>
                         <p class="text-sm font-bold text-blue-900">{{ $order->status_badge['label'] }}</p>
                     </div>
+                    @endif
 
                     @if($order->transaction_id)
                     <div class="bg-gray-50 rounded-lg p-4 mb-4">

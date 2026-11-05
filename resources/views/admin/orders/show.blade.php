@@ -34,9 +34,14 @@
         </a>
         <h2 class="text-xl font-bold text-gray-900 mt-1 font-mono">{{ $order->order_number }}</h2>
     </div>
-    <span class="px-4 py-2 rounded-full border font-semibold text-sm {{ $statusColors[$order->status] ?? 'bg-gray-100 text-gray-600 border-gray-300' }}">
-        {{ $statusLabels[$order->status] ?? $order->status }}
-    </span>
+    <div class="flex items-center gap-2">
+        <span class="px-3.5 py-1.5 rounded-full border font-bold text-xs {{ $order->tracking_badge['badge_class'] ?? 'bg-amber-100 text-amber-800' }}">
+            🚚 {{ $order->tracking_badge['label'] }} (Tahap {{ $order->tracking_step }}/5)
+        </span>
+        <span class="px-4 py-2 rounded-full border font-semibold text-sm {{ $order->isCod() ? ($order->isPaid() ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-amber-100 text-amber-900 border-amber-300') : ($statusColors[$order->status] ?? 'bg-gray-100 text-gray-600 border-gray-300') }}">
+            {{ $order->isCod() ? $order->status_badge['label'] : ($statusLabels[$order->status] ?? $order->status) }}
+        </span>
+    </div>
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -215,26 +220,57 @@
         {{-- Update Status --}}
         @can('order.update-status')
         <div class="bg-white rounded-xl shadow p-6">
-            <h3 class="font-bold text-gray-900 mb-4">⚙️ Update Status Manual</h3>
+            <h3 class="font-bold text-gray-900 mb-4 flex items-center justify-between">
+                <span>⚙️ Update Status & Tracking</span>
+            </h3>
             <form action="{{ route('admin.orders.update-status', $order) }}" method="POST" class="space-y-3">
                 @csrf
                 @method('PATCH')
+                
                 <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">Status Baru</label>
-                    <select name="status" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary">
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Status Pembayaran</label>
+                    <select name="status" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary">
                         @foreach(['pending' => 'Menunggu', 'paid' => 'Dibayar', 'success' => 'Berhasil', 'failed' => 'Gagal', 'cancelled' => 'Dibatalkan', 'refunded' => 'Dikembalikan'] as $val => $label)
                         <option value="{{ $val }}" {{ $order->status === $val ? 'selected' : '' }}>{{ $label }}</option>
                         @endforeach
                     </select>
                 </div>
+
                 <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">Catatan Admin (opsional)</label>
-                    <textarea name="notes" rows="2" placeholder="Alasan perubahan status..."
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Status Tracking Pesanan</label>
+                    <select name="tracking_status" class="w-full px-3 py-2 border border-amber-300 rounded-lg text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 font-semibold text-amber-900 bg-amber-50/50">
+                        @foreach([
+                            'menunggu konfirmasi' => '1. Menunggu Konfirmasi',
+                            'pesanan diterima'    => '2. Pesanan Diterima',
+                            'pesanan di siapkan'   => '3. Pesanan Disiapkan',
+                            'pesanan di antar'     => '4. Pesanan Diantar',
+                            'pesanan selesai'     => '5. Pesanan Selesai',
+                            'dibatalkan'          => '✕ Dibatalkan',
+                        ] as $trackVal => $trackLabel)
+                        <option value="{{ $trackVal }}" {{ $order->tracking_status === $trackVal ? 'selected' : '' }}>{{ $trackLabel }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-gray-700 mb-1">Kurir / Ekspedisi</label>
+                    <input type="text" name="shipping_courier" value="{{ old('shipping_courier', $order->shipping_courier) }}" placeholder="Contoh: Kurir Toko / J&T" class="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm" />
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-gray-700 mb-1">Nomor Resi</label>
+                    <input type="text" name="tracking_number" value="{{ old('tracking_number', $order->tracking_number) }}" placeholder="Contoh: RESI-123456" class="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm font-mono" />
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-gray-700 mb-1">Catatan (opsional)</label>
+                    <textarea name="notes" rows="2" placeholder="Catatan perubahan..."
                               class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary"></textarea>
                 </div>
+
                 <button type="submit"
-                        onclick="return confirm('Yakin mengubah status pesanan ini?')"
-                        class="w-full px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-600 transition-colors">
+                        onclick="return confirm('Yakin menyimpan perubahan status pesanan ini?')"
+                        class="w-full px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-600 transition-colors shadow">
                     Simpan Perubahan
                 </button>
             </form>

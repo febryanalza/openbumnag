@@ -9,6 +9,8 @@ use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\MerchantController;
+use App\Http\Controllers\Seller\OrderController as SellerOrderController;
+use App\Http\Controllers\OrderController;
 use Illuminate\Support\Facades\Route;
 
 // Public Routes
@@ -67,6 +69,21 @@ Route::middleware('auth')->prefix('merchant')->name('merchant.')->group(function
     Route::post('/daftar-umkm', [MerchantController::class, 'store'])->name('store');
     Route::get('/status-umkm', [MerchantController::class, 'status'])->name('status');
 });
+
+// ===========================
+// Seller Portal (Halaman Penjual)
+// Khusus akun yang memiliki atau terafiliasi dengan toko tertentu
+// ===========================
+Route::middleware(['auth', 'seller.access'])->prefix('seller')->name('seller.')->group(function () {
+    Route::get('/orders', [SellerOrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{order}', [SellerOrderController::class, 'show'])->name('orders.show');
+    Route::patch('/orders/{order}/status', [SellerOrderController::class, 'updateStatus'])->name('orders.update-status');
+    Route::get('/orders/{order}/print', [SellerOrderController::class, 'printInvoice'])->name('orders.print');
+});
+
+// Shortcut alias untuk pesanan saya & tracking
+Route::get('/pesanan-saya', [OrderController::class, 'myOrders'])->middleware('auth')->name('pesanan-saya');
+Route::get('/lacak-pesanan/{orderNumber?}', [OrderController::class, 'trackOrder'])->name('lacak-pesanan');
 
 // Test Error Pages (only in local/development environment)
 if (app()->environment(['local', 'development'])) {

@@ -55,10 +55,15 @@
 </head>
 <body class="bg-gray-100">
     <div class="min-h-screen flex">
-        <!-- Sidebar -->
         <aside class="w-64 bg-gray-800 text-white flex flex-col h-screen fixed">
-            <div class="p-4 flex-shrink-0">
-                <h1 class="text-2xl font-bold text-amber-400">UMKM Admin</h1>
+            <div class="p-4 flex-shrink-0 border-b border-gray-700">
+                <h1 class="text-xl font-bold text-amber-400">UMKM Admin</h1>
+                <a href="{{ route('home') }}" class="mt-3 flex items-center justify-center gap-2 w-full px-3 py-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white rounded-lg text-xs font-semibold shadow transition-all duration-200 group" title="Kembali ke Halaman Utama Website">
+                    <svg class="w-4 h-4 transition-transform group-hover:-translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    <span>Ke Halaman Utama</span>
+                </a>
             </div>
             
             <nav class="flex-1 overflow-y-auto mt-4 pb-4">
@@ -295,10 +300,21 @@
         <div class="flex-1 flex flex-col ml-64">
             <!-- Header -->
             <header class="bg-white shadow">
-                <div class="px-6 py-4">
+                <div class="px-6 py-4 flex items-center justify-between">
                     <h2 class="text-2xl font-semibold text-gray-800">
                         @yield('header', 'Dashboard')
                     </h2>
+                    <div class="flex items-center gap-3">
+                        <a href="{{ route('home') }}" class="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 hover:text-amber-600 transition-all shadow-sm hover:shadow" title="Kembali ke halaman utama website">
+                            <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                            </svg>
+                            <span>Halaman Utama</span>
+                            <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                            </svg>
+                        </a>
+                    </div>
                 </div>
             </header>
             
