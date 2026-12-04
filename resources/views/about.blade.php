@@ -26,7 +26,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="max-w-4xl mx-auto text-center">
             <p class="text-lg md:text-xl text-gray-700 leading-relaxed" data-aos="fade-up">
-                {{ $settings['about_page_description'] ?? 'UMKM di Batu Hampar adalah Badan Usaha Milik Nagari yang berkomitmen untuk meningkatkan kesejahteraan masyarakat.' }}
+                {{ $settings['about_page_description'] ?? 'UMKM di Batu Hampar adalah Marketplace Nagari yang berkomitmen untuk meningkatkan kesejahteraan masyarakat.' }}
             </p>
         </div>
     </div>

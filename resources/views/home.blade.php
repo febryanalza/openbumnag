@@ -51,7 +51,7 @@
                 </h1>
                 <p class="text-base xs:text-lg sm:text-xl md:text-2xl text-white/90 mb-6 sm:mb-8 leading-relaxed max-w-2xl"
                    data-aos="fade-up" data-aos-delay="100">
-                    {{ $settings['hero_description'] ?? 'Badan Usaha Milik Nagari yang berkomitmen untuk kesejahteraan masyarakat' }}
+                    {{ $settings['hero_description'] ?? 'Marketplace Nagari yang berkomitmen untuk kesejahteraan masyarakat' }}
                 </p>
                 <div class="flex flex-col xs:flex-row flex-wrap gap-3 sm:gap-4" data-aos="fade-up" data-aos-delay="200">
                     <a href="{{ $settings['hero_cta_primary_link'] ?? route('catalogs.index') }}" 

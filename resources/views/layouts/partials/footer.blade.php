@@ -30,7 +30,7 @@
                     </div>
                 </div>
                 <p class="text-sm text-mint-200 leading-relaxed">
-                    {{ $globalSettings['site_description'] ?? 'Badan Usaha Milik Nagari yang berkomitmen untuk meningkatkan kesejahteraan masyarakat Nagari Batu Hampar melalui berbagai unit usaha yang berkelanjutan.' }}
+                    {{ $globalSettings['site_description'] ?? 'Marketplace Nagari yang berkomitmen untuk meningkatkan kesejahteraan masyarakat Nagari Batu Hampar melalui berbagai unit usaha yang berkelanjutan.' }}
                 </p>
             </div>
             

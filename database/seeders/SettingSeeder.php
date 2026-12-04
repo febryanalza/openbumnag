@@ -9,7 +9,7 @@ use Illuminate\Database\Seeder;
  * Seeder untuk settings umum (kontak dan sosial media).
  * 
  * NOTE: Settings untuk homepage (hero, about, news, reports, catalog, cta)
- *       dikelola oleh HomepageSettingSeeder dengan group 'homepage'.
+ *       menggunakan group 'homepage' dan dapat diisi melalui dummy seeder atau panel admin.
  */
 class SettingSeeder extends Seeder
 {

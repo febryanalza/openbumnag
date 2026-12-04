@@ -212,7 +212,7 @@ class CacheService
         return [
             // General
             'site_name' => $settings['site_name'] ?? 'Batu Hampar',
-            'site_tagline' => $settings['site_tagline'] ?? 'Badan Usaha Milik Nagari',
+            'site_tagline' => $settings['site_tagline'] ?? 'Marketplace Nagari',
             'site_description' => $settings['site_description'] ?? 'BUMNag Batu Hampar',
             'site_keywords' => $settings['site_keywords'] ?? 'bumnag, batu hampar, nagari',
             'footer_copyright' => $settings['footer_copyright'] ?? '© 2026 Batu Hampar. All rights reserved.',
@@ -220,7 +220,7 @@ class CacheService
             // Hero Section
             'hero_title' => $settings['hero_title'] ?? 'Selamat Datang di',
             'hero_subtitle' => $settings['hero_subtitle'] ?? 'Batu Hampar',
-            'hero_description' => $settings['hero_description'] ?? 'Badan Usaha Milik Nagari yang berkomitmen untuk kesejahteraan masyarakat',
+            'hero_description' => $settings['hero_description'] ?? 'Marketplace Nagari yang berkomitmen untuk kesejahteraan masyarakat',
             'hero_cta_primary_text' => $settings['hero_cta_primary_text'] ?? 'Jelajahi Produk',
             'hero_cta_primary_link' => $settings['hero_cta_primary_link'] ?? '/katalog',
             'hero_cta_secondary_text' => $settings['hero_cta_secondary_text'] ?? 'Tentang Kami',

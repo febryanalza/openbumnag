@@ -35,7 +35,7 @@ class HomepageSettingController extends Controller
             'settings' => [
                 'hero_title' => ['label' => 'Judul Hero', 'type' => 'text', 'placeholder' => 'Selamat Datang di'],
                 'hero_subtitle' => ['label' => 'Sub Judul Hero', 'type' => 'text', 'placeholder' => 'Batu Hampar'],
-                'hero_description' => ['label' => 'Deskripsi Hero', 'type' => 'textarea', 'placeholder' => 'Badan Usaha Milik Nagari yang berkomitmen untuk kesejahteraan masyarakat'],
+                'hero_description' => ['label' => 'Deskripsi Hero', 'type' => 'textarea', 'placeholder' => 'Marketplace Nagari yang berkomitmen untuk kesejahteraan masyarakat'],
                 'hero_cta_primary_text' => ['label' => 'Teks Tombol Utama', 'type' => 'text', 'placeholder' => 'Jelajahi Produk'],
                 'hero_cta_primary_link' => ['label' => 'Link Tombol Utama', 'type' => 'text', 'placeholder' => '/katalog'],
                 'hero_cta_secondary_text' => ['label' => 'Teks Tombol Sekunder', 'type' => 'text', 'placeholder' => 'Tentang Kami'],
@@ -128,7 +128,7 @@ class HomepageSettingController extends Controller
                 'site_logo_white' => ['label' => 'Logo Website (Versi Putih)', 'type' => 'image', 'placeholder' => 'Logo untuk background gelap (opsional)'],
                 'site_favicon' => ['label' => 'Favicon', 'type' => 'image', 'placeholder' => 'Icon untuk tab browser (maks 512x512px)'],
                 'site_name' => ['label' => 'Nama Website', 'type' => 'text', 'placeholder' => 'UMKM Batu Hampar'],
-                'site_tagline' => ['label' => 'Tagline', 'type' => 'text', 'placeholder' => 'Usaha Milik Nagari'],
+                'site_tagline' => ['label' => 'Tagline', 'type' => 'text', 'placeholder' => 'Marketplace Nagari'],
                 'site_description' => ['label' => 'Deskripsi Website', 'type' => 'textarea', 'placeholder' => 'UMKM Batu Hampar adalah...'],
                 'site_keywords' => ['label' => 'Keywords (SEO)', 'type' => 'text', 'placeholder' => 'umkm, batu hampar, nagari'],
                 'footer_copyright' => ['label' => 'Teks Copyright', 'type' => 'text', 'placeholder' => '© 2026 UNP. All rights reserved.'],
