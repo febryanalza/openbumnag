@@ -257,9 +257,13 @@
                     <div class="p-4">
                         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                             @foreach($heroImages as $index => $image)
+                                @php
+                                    $imgPath = $image['path'] ?? '';
+                                    $imgTitle = $image['title'] ?? $image['alt'] ?? ('Slide ' . ($index + 1));
+                                @endphp
                                 <div class="relative group aspect-video rounded-lg overflow-hidden bg-gray-100">
-                                    <img src="{{ Storage::url($image['path']) }}" 
-                                         alt="{{ $image['title'] }}" 
+                                    <img src="{{ Storage::url($imgPath) }}" 
+                                         alt="{{ $imgTitle }}" 
                                          class="w-full h-full object-cover">
                                     <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                                         <span class="text-white text-xs font-medium">Slide {{ $index + 1 }}</span>

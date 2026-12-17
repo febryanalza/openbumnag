@@ -287,9 +287,14 @@ class HomepageSettingController extends Controller
         $path = $this->imageService->processImage($file, 'hero-images', 'banner', false);
 
         // Add to hero images array
+        $slideNumber = count($heroImages) + 1;
+        $title = $request->filled('title')
+            ? trim((string) $request->input('title'))
+            : 'Hero Slide ' . $slideNumber;
+
         $heroImages[] = [
             'path' => $path,
-            'title' => $request->input('title', 'Hero Slide ' . (count($heroImages) + 1)),
+            'title' => $title,
             'order' => count($heroImages),
         ];
 
@@ -420,17 +425,35 @@ class HomepageSettingController extends Controller
             $heroImages = is_array($heroImagesData) ? $heroImagesData : [];
         }
         
-        // Ensure all images have proper structure
-        return array_map(function ($image, $index) {
+        // Ensure all images have proper structure (supports 'title', legacy 'alt', or plain string path)
+        $normalized = [];
+        foreach (array_values($heroImages) as $index => $image) {
+            $defaultTitle = 'Hero Slide ' . ($index + 1);
+
             if (is_string($image)) {
-                return [
-                    'path' => $image,
-                    'title' => 'Hero Slide ' . ($index + 1),
+                $normalized[] = [
+                    'path'  => $image,
+                    'title' => $defaultTitle,
                     'order' => $index,
                 ];
+                continue;
             }
-            return $image;
-        }, $heroImages, array_keys($heroImages));
+
+            if (is_object($image)) {
+                $image = (array) $image;
+            }
+
+            if (is_array($image) && !empty($image['path'] ?? $image['file_path'] ?? null)) {
+                $title = $image['title'] ?? $image['alt'] ?? null;
+                $normalized[] = [
+                    'path'  => $image['path'] ?? $image['file_path'],
+                    'title' => (is_string($title) && trim($title) !== '') ? $title : $defaultTitle,
+                    'order' => isset($image['order']) ? (int) $image['order'] : $index,
+                ];
+            }
+        }
+
+        return $normalized;
     }
 
     /**

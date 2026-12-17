@@ -150,7 +150,7 @@ class CacheService
                     if (is_array($image)) {
                         return (object) [
                             'id' => $index,
-                            'title' => $image['title'] ?? 'Hero Slide ' . ($index + 1),
+                            'title' => $image['title'] ?? $image['alt'] ?? ('Hero Slide ' . ($index + 1)),
                             'file_path' => $image['path'] ?? '',
                             'order' => $image['order'] ?? $index,
                         ];

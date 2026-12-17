@@ -171,12 +171,16 @@
             <div class="p-4">
                 <div class="space-y-4" id="sortable-images">
                     @foreach($heroImages as $index => $image)
+                        @php
+                            $imgPath = $image['path'] ?? '';
+                            $imgTitle = $image['title'] ?? $image['alt'] ?? ('Hero Slide ' . ($index + 1));
+                        @endphp
                         <div class="flex flex-col sm:flex-row gap-4 p-4 bg-gray-50 rounded-xl border border-gray-200 hover:border-amber-300 transition-colors group" data-index="{{ $index }}">
                             {{-- Image Preview --}}
                             <div class="sm:w-48 flex-shrink-0">
                                 <div class="aspect-video rounded-lg overflow-hidden bg-gray-200 relative">
-                                    <img src="{{ Storage::url($image['path']) }}" 
-                                         alt="{{ $image['title'] }}" 
+                                    <img src="{{ Storage::url($imgPath) }}" 
+                                         alt="{{ $imgTitle }}" 
                                          class="w-full h-full object-cover">
                                     <div class="absolute top-2 left-2 bg-black/60 text-white text-xs font-medium px-2 py-1 rounded">
                                         Slide {{ $index + 1 }}
@@ -193,7 +197,7 @@
                                         <label class="block text-xs font-medium text-gray-500 mb-1">Judul/Keterangan</label>
                                         <input type="text" 
                                                name="title" 
-                                               value="{{ $image['title'] }}"
+                                               value="{{ $imgTitle }}"
                                                class="block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500">
                                     </div>
                                     <div class="flex items-end">
@@ -208,7 +212,7 @@
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                                         </svg>
-                                        {{ basename($image['path']) }}
+                                        {{ basename($imgPath) }}
                                     </span>
                                 </div>
                             </div>
@@ -287,8 +291,8 @@
                     @foreach($heroImages as $index => $image)
                         <div class="absolute inset-0 transition-opacity duration-500"
                              :class="currentSlide === {{ $index }} ? 'opacity-100' : 'opacity-0'">
-                            <img src="{{ Storage::url($image['path']) }}" 
-                                 alt="{{ $image['title'] }}" 
+                            <img src="{{ Storage::url($image['path'] ?? '') }}" 
+                                 alt="{{ $image['title'] ?? $image['alt'] ?? ('Hero Slide ' . ($index + 1)) }}" 
                                  class="w-full h-full object-cover">
                             <div class="absolute inset-0 bg-gradient-to-r from-black/60 via-black/30 to-transparent"></div>
                         </div>

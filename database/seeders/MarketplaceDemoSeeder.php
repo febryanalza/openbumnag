@@ -199,11 +199,13 @@ SVG;
         $heroImages = json_encode([
             [
                 'path'  => $assets['hero_1'],
+                'title' => 'Marketplace Nagari Batu Hampar',
                 'alt'   => 'Marketplace Nagari Batu Hampar',
                 'order' => 1,
             ],
             [
                 'path'  => $assets['hero_2'],
+                'title' => 'Belanja Produk UMKM Nagari',
                 'alt'   => 'Belanja Produk UMKM Nagari',
                 'order' => 2,
             ],
