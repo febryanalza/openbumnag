@@ -9,20 +9,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
-/**
- * Status UMKM:
- * - pending: mendaftar via frontend, menunggu verifikasi admin
- * - active:  sudah diverifikasi dan aktif (default untuk UMKM yang dibuat admin)
- * - rejected: ditolak admin
- */
-
-/**
- * App\Models\Umkm
- *
- * Merepresentasikan Unit Usaha Mikro, Kecil, dan Menengah (UMKM)
- * yang dikelola di bawah naungan BUMNag.
- * Setiap UMKM dapat memiliki satu manager (user dengan role 'manager').
- */
 class Umkm extends Model
 {
     use HasFactory, SoftDeletes;
@@ -108,7 +94,8 @@ class Umkm extends Model
 
         while (static::where('slug', $slug)
             ->when($ignoreId, fn($query) => $query->where('id', '!=', $ignoreId))
-            ->exists()) {
+            ->exists()
+        ) {
             $slug = $originalSlug . '-' . $count++;
         }
 
