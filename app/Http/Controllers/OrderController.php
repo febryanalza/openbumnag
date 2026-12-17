@@ -447,81 +447,113 @@ class OrderController extends Controller
     }
 
     /**
-     * Lihat detail order
+     * Lihat detail lengkap pesanan beserta tracking perjalanan pesanan
      */
     public function show($orderId): View
     {
-        $order = Order::with('items.catalog.umkm')->findOrFail($orderId);
+        $user = auth()->user();
+
+        $order = Order::with('items.catalog.umkm')
+            ->where(function ($q) use ($orderId) {
+                $q->where('order_number', $orderId);
+                if (is_numeric($orderId)) {
+                    $q->orWhere('id', $orderId);
+                }
+            })
+            ->firstOrFail();
+
+        // Pastikan hanya pemilik pesanan, penjual terkait, atau admin yang dapat mengakses
+        if ($user && !$user->isStrictAdmin()) {
+            $isOwner = ($order->user_id === $user->id) || ($order->customer_email === $user->email);
+            $isRelatedSeller = $user->isSeller() && $order->items->contains(function ($item) use ($user) {
+                $umkm = $item->catalog?->umkm;
+                return $umkm && ($umkm->manager_id === $user->id || $umkm->submitted_by === $user->id);
+            });
+
+            if (!$isOwner && !$isRelatedSeller) {
+                abort(403, 'Anda tidak memiliki akses ke pesanan ini.');
+            }
+        }
 
         return view('orders.show', compact('order'));
     }
 
     /**
-     * Dashboard Pembelian & Orderan Saya (Customer Order Dashboard)
+     * Halaman Pesanan Saya (Menampilkan semua pesanan yang tersedia untuk akun ini)
      */
     public function myOrders(Request $request): View
     {
         $user = auth()->user();
 
-        $query = Order::with('items.catalog.umkm')
-            ->where(function($q) use ($user) {
-                $q->where('user_id', $user->id)
-                  ->orWhere('customer_email', $user->email);
-            })
-            ->latest();
+        $makeBaseQuery = function () use ($user) {
+            $q = Order::query();
+            if (!$user->isStrictAdmin()) {
+                $q->where(function ($sub) use ($user) {
+                    $sub->where('user_id', $user->id)
+                        ->orWhere('customer_email', $user->email);
+                });
+            }
+            return $q;
+        };
+
+        $query = $makeBaseQuery()->with('items.catalog.umkm')->latest();
 
         // Filter berdasarkan status tracking
         if ($request->filled('status')) {
             $normalized = Order::normalizeTrackingStatus($request->status);
-            $query->where('tracking_status', $normalized);
+            if ($normalized === 'diproses') {
+                $query->whereIn('tracking_status', ['pesanan diterima', 'pesanan di siapkan']);
+            } else {
+                $query->where('tracking_status', $normalized);
+            }
         }
 
-        // Pencarian (no order, nama barang)
+        // Pencarian (no order, resi, nama pembeli, atau nama produk)
         if ($request->filled('search')) {
-            $search = $request->search;
+            $search = trim($request->search);
             $query->where(function ($q) use ($search) {
                 $q->where('order_number', 'like', "%{$search}%")
+                  ->orWhere('tracking_number', 'like', "%{$search}%")
+                  ->orWhere('customer_name', 'like', "%{$search}%")
                   ->orWhereHas('items', function ($itemQ) use ($search) {
                       $itemQ->where('product_name', 'like', "%{$search}%");
                   });
             });
         }
 
-        $orders = $query->paginate(8)->withQueryString();
-
-        // Statistik pembelian untuk pembeli
-        $baseQuery = Order::where(function($q) use ($user) {
-            $q->where('user_id', $user->id)
-              ->orWhere('customer_email', $user->email);
-        });
+        $orders = $query->paginate(10)->withQueryString();
 
         $stats = [
-            'total'               => (clone $baseQuery)->count(),
-            'menunggu_konfirmasi' => (clone $baseQuery)->where('tracking_status', 'menunggu konfirmasi')->count(),
-            'diproses'            => (clone $baseQuery)->whereIn('tracking_status', ['pesanan diterima', 'pesanan di siapkan'])->count(),
-            'diantar'             => (clone $baseQuery)->where('tracking_status', 'pesanan di antar')->count(),
-            'selesai'             => (clone $baseQuery)->where('tracking_status', 'pesanan selesai')->count(),
+            'total'               => $makeBaseQuery()->count(),
+            'menunggu_konfirmasi' => $makeBaseQuery()->where('tracking_status', 'menunggu konfirmasi')->count(),
+            'diproses'            => $makeBaseQuery()->whereIn('tracking_status', ['pesanan diterima', 'pesanan di siapkan'])->count(),
+            'diantar'             => $makeBaseQuery()->where('tracking_status', 'pesanan di antar')->count(),
+            'selesai'             => $makeBaseQuery()->where('tracking_status', 'pesanan selesai')->count(),
         ];
 
         return view('orders.my_orders', compact('orders', 'stats'));
     }
 
     /**
-     * Halaman Tracking Pesanan (Order Tracking)
+     * Redirect legacy route /lacak-pesanan ke konsep baru Pesanan Saya / Detail Pesanan
      */
-    public function trackOrder(Request $request, $orderNumber = null): View
+    public function trackOrder(Request $request, $orderNumber = null)
     {
-        $orderNumber = $orderNumber ?: $request->input('order_number');
-        $order = null;
+        $orderNumber = trim((string) ($orderNumber ?: $request->input('order_number')));
 
-        if ($orderNumber) {
-            $order = Order::with('items.catalog.umkm')
-                ->where('order_number', trim($orderNumber))
-                ->orWhere('id', trim($orderNumber))
+        if ($orderNumber !== '') {
+            $order = Order::where('order_number', $orderNumber)
+                ->when(is_numeric($orderNumber), fn ($q) => $q->orWhere('id', $orderNumber))
                 ->first();
+
+            if ($order) {
+                return redirect()->route('orders.show', $order->id);
+            }
+
+            return redirect()->route('pesanan-saya', ['search' => $orderNumber]);
         }
 
-        return view('orders.track', compact('order', 'orderNumber'));
+        return redirect()->route('pesanan-saya');
     }
 
     /**

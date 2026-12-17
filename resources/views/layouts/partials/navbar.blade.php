@@ -71,10 +71,10 @@
                    :class="scrolled ? 'text-gray-700' : 'text-white'">
                     Galeri
                 </a>
-                <a href="{{ route('lacak-pesanan') }}" 
+                <a href="{{ route('pesanan-saya') }}" 
                    class="font-medium transition-colors duration-200 hover:text-primary"
                    :class="scrolled ? 'text-gray-700' : 'text-white'">
-                    Lacak Pesanan
+                    Pesanan Saya
                 </a>
 
                 {{-- Cart Icon --}}
@@ -140,7 +140,7 @@
                             <div class="border-t border-gray-100 my-1"></div>
 
                             {{-- Dashboard Pembelian & Orderan Saya --}}
-                            <a href="{{ route('orders.my-orders') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
+                            <a href="{{ route('pesanan-saya') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
                                 <svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
                                 </svg>
@@ -254,9 +254,9 @@
                class="block px-4 py-3 rounded-lg text-gray-700 font-medium hover:bg-primary-50 hover:text-primary transition-colors duration-200">
                 Galeri
             </a>
-            <a href="{{ route('lacak-pesanan') }}" 
+            <a href="{{ route('pesanan-saya') }}" 
                class="block px-4 py-3 rounded-lg text-gray-700 font-medium hover:bg-primary-50 hover:text-primary transition-colors duration-200">
-                Lacak Pesanan
+                Pesanan Saya
             </a>
 
             {{-- Auth section for mobile --}}
@@ -286,7 +286,7 @@
                     </a>
                     @endif
 
-                    <a href="{{ route('orders.my-orders') }}" class="block px-4 py-2.5 rounded-lg text-gray-700 font-medium text-sm hover:bg-gray-50 transition-colors">
+                    <a href="{{ route('pesanan-saya') }}" class="block px-4 py-2.5 rounded-lg text-gray-700 font-medium text-sm hover:bg-gray-50 transition-colors">
                         📦 Pesanan Saya
                     </a>
 

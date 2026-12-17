@@ -78,12 +78,12 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
                         </svg>
                     </a>
-                    <a href="{{ route('lacak-pesanan') }}"
+                    <a href="{{ route('pesanan-saya') }}"
                        class="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white font-semibold rounded-xl transition-all duration-200 text-sm sm:text-base">
                         <svg class="w-4 h-4 sm:w-5 sm:h-5 text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
                         </svg>
-                        <span>Lacak Pesanan</span>
+                        <span>Pesanan Saya</span>
                     </a>
                 </div>
             </div>
@@ -507,38 +507,31 @@
     </div>
 </section>
 
-<!-- Real-Time Order Tracking Strip -->
+<!-- My Orders & Order Tracking Strip -->
 <section class="bg-gradient-to-r from-[#4F1A00] via-[#7A2900] to-[#4F1A00] py-10 sm:py-14">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div class="flex items-start sm:items-center gap-4">
                 <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/15 border border-white/20 text-secondary flex items-center justify-center flex-shrink-0">
                     <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
                     </svg>
                 </div>
                 <div>
-                    <h3 class="text-lg sm:text-xl font-extrabold text-white">Pelacakan Pesanan Real-Time</h3>
+                    <h3 class="text-lg sm:text-xl font-extrabold text-white">Cek Pesanan & Tracking Pengiriman</h3>
                     <p class="text-xs sm:text-sm text-white/80 mt-1 max-w-xl">
-                        Lacak status paket pengiriman belanjaan Anda secara langsung dengan nomor pesanan atau resi kurir.
+                        Lihat seluruh daftar pesanan Anda, rincian produk dan pembayaran, serta pantau status perjalanan paket dalam satu halaman.
                     </p>
                 </div>
             </div>
 
-            <form action="{{ route('lacak-pesanan') }}" method="GET" class="flex flex-col xs:flex-row items-stretch xs:items-center gap-2.5 w-full lg:w-auto lg:min-w-[420px]">
-                <input type="text"
-                       name="order_number"
-                       required
-                       placeholder="MASUKKAN NO. PESANAN / RESI..."
-                       class="flex-1 px-4 py-3 rounded-xl bg-white text-gray-900 placeholder-gray-400 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-secondary">
-                <button type="submit"
-                        class="inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-xl bg-secondary hover:bg-secondary-600 text-white font-bold text-xs sm:text-sm shadow-md transition-all whitespace-nowrap">
-                    <span>Lacak Sekarang</span>
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
-                    </svg>
-                </button>
-            </form>
+            <a href="{{ route('pesanan-saya') }}"
+               class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-secondary hover:bg-secondary-600 text-white font-bold text-xs sm:text-sm shadow-md transition-all whitespace-nowrap">
+                <span>Buka Pesanan Saya</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                </svg>
+            </a>
         </div>
     </div>
 </section>

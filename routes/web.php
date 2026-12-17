@@ -81,9 +81,9 @@ Route::middleware(['auth', 'seller.access'])->prefix('seller')->name('seller.')-
     Route::get('/orders/{order}/print', [SellerOrderController::class, 'printInvoice'])->name('orders.print');
 });
 
-// Shortcut alias untuk pesanan saya & tracking
+// Halaman Pesanan Saya (menggantikan halaman lacak pesanan lama)
 Route::get('/pesanan-saya', [OrderController::class, 'myOrders'])->middleware('auth')->name('pesanan-saya');
-Route::get('/lacak-pesanan/{orderNumber?}', [OrderController::class, 'trackOrder'])->name('lacak-pesanan');
+Route::get('/lacak-pesanan/{orderNumber?}', [OrderController::class, 'trackOrder'])->middleware('auth')->name('lacak-pesanan');
 
 // Test Error Pages (only in local/development environment)
 if (app()->environment(['local', 'development'])) {

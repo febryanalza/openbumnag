@@ -222,8 +222,8 @@ class CacheService
             'hero_description' => $settings['hero_description'] ?? 'Membangun Nagari Mandiri melalui Technopreneurship dan Ekonomi Digital',
             'hero_cta_primary_text' => $settings['hero_cta_primary_text'] ?? 'Mulai Belanja',
             'hero_cta_primary_link' => $settings['hero_cta_primary_link'] ?? '#katalog',
-            'hero_cta_secondary_text' => $settings['hero_cta_secondary_text'] ?? 'Lacak Pesanan',
-            'hero_cta_secondary_link' => $settings['hero_cta_secondary_link'] ?? '/lacak-pesanan',
+            'hero_cta_secondary_text' => $settings['hero_cta_secondary_text'] ?? 'Pesanan Saya',
+            'hero_cta_secondary_link' => $settings['hero_cta_secondary_link'] ?? '/pesanan-saya',
             'hero_autoplay_duration' => (int) ($settings['hero_autoplay_duration'] ?? 5000),
             'hero_max_slides' => (int) ($settings['hero_max_slides'] ?? 5),
             
