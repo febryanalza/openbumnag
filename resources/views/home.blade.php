@@ -78,6 +78,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
                         </svg>
                     </a>
+                    @auth
                     <a href="{{ route('pesanan-saya') }}"
                        class="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white font-semibold rounded-xl transition-all duration-200 text-sm sm:text-base">
                         <svg class="w-4 h-4 sm:w-5 sm:h-5 text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -85,6 +86,7 @@
                         </svg>
                         <span>Pesanan Saya</span>
                     </a>
+                    @endauth
                 </div>
             </div>
         </div>
@@ -507,6 +509,7 @@
     </div>
 </section>
 
+@auth
 <!-- My Orders & Order Tracking Strip -->
 <section class="bg-gradient-to-r from-[#4F1A00] via-[#7A2900] to-[#4F1A00] py-10 sm:py-14">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -535,6 +538,7 @@
         </div>
     </div>
 </section>
+@endauth
 @endsection
 
 @push('scripts')

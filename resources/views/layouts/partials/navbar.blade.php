@@ -71,11 +71,13 @@
                    :class="scrolled ? 'text-gray-700' : 'text-white'">
                     Galeri
                 </a>
+                @auth
                 <a href="{{ route('pesanan-saya') }}" 
                    class="font-medium transition-colors duration-200 hover:text-primary"
                    :class="scrolled ? 'text-gray-700' : 'text-white'">
                     Pesanan Saya
                 </a>
+                @endauth
 
                 {{-- Cart Icon --}}
                 @php $cartCount = count(session('cart', [])); @endphp
@@ -254,10 +256,12 @@
                class="block px-4 py-3 rounded-lg text-gray-700 font-medium hover:bg-primary-50 hover:text-primary transition-colors duration-200">
                 Galeri
             </a>
+            @auth
             <a href="{{ route('pesanan-saya') }}" 
                class="block px-4 py-3 rounded-lg text-gray-700 font-medium hover:bg-primary-50 hover:text-primary transition-colors duration-200">
                 Pesanan Saya
             </a>
+            @endauth
 
             {{-- Auth section for mobile --}}
             <div class="pt-2 pb-1 border-t border-gray-100 mt-2">
