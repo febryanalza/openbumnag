@@ -10,6 +10,7 @@ use App\Models\News;
 use App\Models\Order;
 use App\Models\Promotion;
 use App\Models\Report;
+use App\Models\Review;
 use App\Models\Setting;
 use App\Observers\CacheObserver;
 use App\Observers\OrderObserver;
@@ -47,6 +48,7 @@ class AppServiceProvider extends ServiceProvider
         Gallery::observe(CacheObserver::class);
         Catalog::observe(CacheObserver::class);
         Umkm::observe(CacheObserver::class);
+        Review::observe(CacheObserver::class);
         
         // Share settings to all views (use CacheService for better performance)
         View::composer('*', function ($view) {

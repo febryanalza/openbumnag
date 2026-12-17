@@ -14,15 +14,37 @@ class CatalogController extends Controller
     /**
      * Display a listing of catalogs.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $catalogs = Catalog::with('umkm:id,name,slug')
+        $query = Catalog::with('umkm:id,name,slug')
+            ->whereHas('umkm', fn ($q) => $q->where('is_active', true))
             ->withCount(['approvedReviews as reviews_count'])
             ->withAvg('approvedReviews as average_rating', 'rating')
-            ->where('is_available', true)
+            ->where('is_available', true);
+
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%")
+                  ->orWhere('category', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('category')) {
+            $query->where('category', $request->input('category'));
+        }
+
+        if ($request->filled('unit_usaha')) {
+            $query->where('umkm_id', $request->input('unit_usaha'));
+        }
+
+        $catalogs = $query
+            ->orderByRaw('CASE WHEN stock > 0 THEN 0 ELSE 1 END')
             ->orderBy('is_featured', 'desc')
             ->orderBy('created_at', 'desc')
-            ->paginate(12);
+            ->paginate(12)
+            ->withQueryString();
 
         $settings = [
             'catalog_title'       => SettingHelper::get('catalog_title', 'Kodai Kami'),

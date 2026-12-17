@@ -71,6 +71,11 @@
                    :class="scrolled ? 'text-gray-700' : 'text-white'">
                     Galeri
                 </a>
+                <a href="{{ route('lacak-pesanan') }}" 
+                   class="font-medium transition-colors duration-200 hover:text-primary"
+                   :class="scrolled ? 'text-gray-700' : 'text-white'">
+                    Lacak Pesanan
+                </a>
 
                 {{-- Cart Icon --}}
                 @php $cartCount = count(session('cart', [])); @endphp
@@ -248,6 +253,10 @@
             <a href="{{ route('gallery') }}" 
                class="block px-4 py-3 rounded-lg text-gray-700 font-medium hover:bg-primary-50 hover:text-primary transition-colors duration-200">
                 Galeri
+            </a>
+            <a href="{{ route('lacak-pesanan') }}" 
+               class="block px-4 py-3 rounded-lg text-gray-700 font-medium hover:bg-primary-50 hover:text-primary transition-colors duration-200">
+                Lacak Pesanan
             </a>
 
             {{-- Auth section for mobile --}}

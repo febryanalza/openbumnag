@@ -122,23 +122,21 @@ class CacheService
     {
         return Cache::remember('homepage_data', self::SHORT_CACHE_TTL, function () {
             $settings = self::getAllSettings();
-            
+
             $heroMaxSlides = (int) ($settings['hero_max_slides'] ?? 5);
-            $newsLimit = (int) ($settings['news_homepage_limit'] ?? 6);
-            $reportsLimit = (int) ($settings['reports_homepage_limit'] ?? 6);
-            
+
             // Process hero images
             $heroImagesData = $settings['hero_images'] ?? [];
-            
+
             // Handle both string (JSON) and array formats
             if (is_string($heroImagesData)) {
                 $heroImagesPaths = json_decode($heroImagesData, true) ?? [];
             } else {
                 $heroImagesPaths = is_array($heroImagesData) ? $heroImagesData : [];
             }
-            
+
             $heroImagesPaths = array_slice($heroImagesPaths, 0, $heroMaxSlides);
-            
+
             // Get hero images
             if (empty($heroImagesPaths)) {
                 $heroImages = Gallery::where('is_featured', true)
@@ -148,18 +146,17 @@ class CacheService
                     ->get(['id', 'title', 'file_path']);
             } else {
                 // Convert to objects for consistent access in views
-                $heroImages = collect($heroImagesPaths)->map(function($image, $index) {
-                    // Handle both array format ['path' => '...', 'title' => '...'] and plain string
+                $heroImages = collect($heroImagesPaths)->map(function ($image, $index) {
                     if (is_array($image)) {
-                        return (object)[
+                        return (object) [
                             'id' => $index,
                             'title' => $image['title'] ?? 'Hero Slide ' . ($index + 1),
                             'file_path' => $image['path'] ?? '',
                             'order' => $image['order'] ?? $index,
                         ];
                     }
-                    // Fallback for plain string (just path)
-                    return (object)[
+
+                    return (object) [
                         'id' => $index,
                         'title' => 'Hero Slide ' . ($index + 1),
                         'file_path' => $image,
@@ -167,37 +164,39 @@ class CacheService
                     ];
                 });
             }
-            
+
+            $catalogs = Catalog::with('umkm:id,name,slug')
+                ->whereHas('umkm', fn ($q) => $q->where('is_active', true))
+                ->withCount(['approvedReviews as reviews_count'])
+                ->withAvg('approvedReviews as average_rating', 'rating')
+                ->where('is_available', true)
+                ->orderByRaw('CASE WHEN stock > 0 THEN 0 ELSE 1 END')
+                ->orderBy('is_featured', 'desc')
+                ->orderBy('created_at', 'desc')
+                ->get([
+                    'id',
+                    'name',
+                    'slug',
+                    'description',
+                    'price',
+                    'unit',
+                    'featured_image',
+                    'umkm_id',
+                    'category',
+                    'stock',
+                    'is_available',
+                    'is_featured',
+                    'view_count',
+                    'created_at',
+                ]);
+
             return [
                 'heroImages' => $heroImages,
                 'heroAutoplayDuration' => (int) ($settings['hero_autoplay_duration'] ?? 5000),
-                
                 'umkms' => Umkm::where('is_active', true)
                     ->orderBy('name', 'asc')
-                    ->get(['id', 'name', 'slug', 'tagline', 'about', 'logo', 'banner']),
-                
-                'latestNews' => News::where('status', 'published')
-                    ->with(['category:id,name'])
-                    ->orderBy('published_at', 'desc')
-                    ->take($newsLimit)
-                    ->get(['id', 'title', 'slug', 'excerpt', 'featured_image', 'published_at', 'category_id', 'views']),
-                
-                'latestReports' => Report::where('status', 'published')
-                    ->orderBy('published_at', 'desc')
-                    ->take($reportsLimit)
-                    ->get(['id', 'title', 'slug', 'description', 'file_path', 'published_at', 'type', 'year']),
-                
-                'promotions' => Promotion::active()
-                    ->with(['category:id,name'])
-                    ->orderBy('created_at', 'desc')
-                    ->take(6)
-                    ->get(['id', 'title', 'slug', 'excerpt', 'description', 'featured_image', 'discount_percentage', 'start_date', 'end_date', 'category_id']),
-                
-                'featuredCatalogs' => Catalog::with('umkm:id,name,slug')
-                    ->where('is_available', true)
-                    ->where('is_featured', true)
-                    ->orderBy('created_at', 'desc')
-                    ->get(['id', 'name', 'slug', 'description', 'price', 'unit', 'featured_image', 'umkm_id', 'category', 'stock', 'is_featured']),
+                    ->get(['id', 'name', 'slug']),
+                'catalogs' => $catalogs,
             ];
         });
     }
@@ -218,13 +217,13 @@ class CacheService
             'footer_copyright' => $settings['footer_copyright'] ?? '© 2026 Batu Hampar. All rights reserved.',
             
             // Hero Section
-            'hero_title' => $settings['hero_title'] ?? 'Selamat Datang di',
-            'hero_subtitle' => $settings['hero_subtitle'] ?? 'Batu Hampar',
-            'hero_description' => $settings['hero_description'] ?? 'Marketplace Nagari yang berkomitmen untuk kesejahteraan masyarakat',
-            'hero_cta_primary_text' => $settings['hero_cta_primary_text'] ?? 'Jelajahi Produk',
-            'hero_cta_primary_link' => $settings['hero_cta_primary_link'] ?? '/katalog',
-            'hero_cta_secondary_text' => $settings['hero_cta_secondary_text'] ?? 'Tentang Kami',
-            'hero_cta_secondary_link' => $settings['hero_cta_secondary_link'] ?? '/tentang',
+            'hero_title' => $settings['hero_title'] ?? 'Selamat Berbelanja',
+            'hero_subtitle' => $settings['hero_subtitle'] ?? 'Nagari Batu Hampar',
+            'hero_description' => $settings['hero_description'] ?? 'Membangun Nagari Mandiri melalui Technopreneurship dan Ekonomi Digital',
+            'hero_cta_primary_text' => $settings['hero_cta_primary_text'] ?? 'Mulai Belanja',
+            'hero_cta_primary_link' => $settings['hero_cta_primary_link'] ?? '#katalog',
+            'hero_cta_secondary_text' => $settings['hero_cta_secondary_text'] ?? 'Lacak Pesanan',
+            'hero_cta_secondary_link' => $settings['hero_cta_secondary_link'] ?? '/lacak-pesanan',
             'hero_autoplay_duration' => (int) ($settings['hero_autoplay_duration'] ?? 5000),
             'hero_max_slides' => (int) ($settings['hero_max_slides'] ?? 5),
             

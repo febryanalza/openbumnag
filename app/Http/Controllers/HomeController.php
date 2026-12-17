@@ -27,18 +27,74 @@ class HomeController extends Controller
      */
     public function index(): View
     {
-        // Get cached homepage data (single cache call instead of multiple queries)
         $homepageData = CacheService::getHomepageData();
         $settings = CacheService::getHomepageSettings();
+        $catalogs = $homepageData['catalogs'] ?? collect();
+
+        $categoryIcons = [
+            'kuliner'    => '🍴',
+            'pertanian'  => '🌾',
+            'peternakan' => '🐄',
+            'perikanan'  => '🐟',
+            'kerajinan'  => '🧶',
+            'jasa'       => '🛠️',
+            'pariwisata' => '🏞️',
+            'lainnya'    => '📦',
+        ];
+
+        // Build category summary with counts & icons
+        $categories = $catalogs
+            ->filter(fn ($item) => !empty($item->category))
+            ->groupBy(fn ($item) => strtolower(trim($item->category)))
+            ->map(function ($items, $key) use ($categoryIcons) {
+                return [
+                    'key'   => $key,
+                    'label' => ucwords($key),
+                    'icon'  => $categoryIcons[$key] ?? '🏷️',
+                    'count' => $items->count(),
+                ];
+            })
+            ->sortByDesc('count')
+            ->values();
+
+        // Prepare serialized catalog data for instant client-side search, filter & sort
+        $catalogItems = $catalogs->map(function (Catalog $catalog) {
+            $catKey = $catalog->category ? strtolower(trim($catalog->category)) : '';
+            $avgRating = round((float) ($catalog->average_rating ?? 0), 1);
+            $reviewsCount = (int) ($catalog->reviews_count ?? 0);
+
+            return [
+                'id'               => $catalog->id,
+                'name'             => $catalog->name,
+                'slug'             => $catalog->slug,
+                'category_key'     => $catKey,
+                'category_label'   => $catKey ? ucwords($catKey) : null,
+                'umkm_id'          => $catalog->umkm_id,
+                'umkm_name'        => $catalog->umkm?->name ?? 'UMKM Nagari',
+                'umkm_url'         => $catalog->umkm ? route('umkm.show', $catalog->umkm->slug) : '#',
+                'price'            => (float) ($catalog->price ?? 0),
+                'formatted_price'  => $catalog->formatted_price,
+                'unit'             => $catalog->unit,
+                'stock'            => (int) $catalog->stock,
+                'in_stock'         => (bool) ($catalog->is_available && $catalog->stock > 0),
+                'is_featured'      => (bool) $catalog->is_featured,
+                'image_url'        => $catalog->featured_image ? \Illuminate\Support\Facades\Storage::url($catalog->featured_image) : null,
+                'average_rating'   => $avgRating,
+                'reviews_count'    => $reviewsCount,
+                'view_count'       => (int) ($catalog->view_count ?? 0),
+                'created_ts'       => $catalog->created_at?->timestamp ?? 0,
+                'detail_url'       => route('catalogs.show', $catalog->slug),
+                'add_to_cart_url'  => route('orders.add-to-cart', $catalog->id),
+            ];
+        })->values();
 
         return view('home', [
-            'heroImages' => $homepageData['heroImages'],
-            'umkms' => $homepageData['umkms'],
-            'latestNews' => $homepageData['latestNews'],
-            'latestReports' => $homepageData['latestReports'],
-            'promotions' => $homepageData['promotions'],
-            'featuredCatalogs' => $homepageData['featuredCatalogs'],
-            'settings' => $settings,
+            'heroImages'   => $homepageData['heroImages'],
+            'umkms'        => $homepageData['umkms'],
+            'catalogs'     => $catalogs,
+            'catalogItems' => $catalogItems,
+            'categories'   => $categories,
+            'settings'     => $settings,
         ]);
     }
 
